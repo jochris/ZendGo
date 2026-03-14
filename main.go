@@ -14,6 +14,7 @@ import (
 	"zendgo/handlers"
 	"zendgo/middleware"
 	"zendgo/services"
+	"zendgo/storage"
 	"zendgo/utils/logger"
 
 	"github.com/gin-gonic/gin"
@@ -50,9 +51,14 @@ func main() {
 	log.Info().Int("initial_capacity", memCache.Count()).Msg("Memory cache initialized")
 
 	
+	sessionStore, err := storage.NewFileSessionStore(cfg.SessionDir)
+	if err != nil {
+		log.Fatal().Err(err).Msg("Failed to initialize file session store")
+	}
+	log.Info().Str("base_dir", cfg.SessionDir).Msg("File session store initialized")
+
 	whatsappService := services.NewWhatsAppService(db, memCache)
 
-	
 	webhookService := services.NewWebhookService(db)
 	auditService := services.NewAuditService(db)
 	queueService := services.NewMessageQueueService(db, 5, whatsappService) 
@@ -78,7 +84,7 @@ func main() {
 	r.LoadHTMLGlob("templates/*")
 
 	
-	setupRoutes(r, cfg, db, healthHandler, metricsHandler, apiKeyHandler, sessionHandler, messageHandler, buttonHandler, webhookHandler, auditHandler, templateHandler)
+	setupRoutes(r, cfg, db, sessionStore, healthHandler, metricsHandler, apiKeyHandler, sessionHandler, messageHandler, buttonHandler, webhookHandler, auditHandler, templateHandler, whatsappService)
 
 	
 	addr := ":" + cfg.Port
@@ -160,6 +166,7 @@ func setupRoutes(
 	r *gin.Engine,
 	cfg *config.Config,
 	db *gorm.DB,
+	sessionStore *storage.FileSessionStore,
 	healthHandler *handlers.HealthHandler,
 	metricsHandler *handlers.MetricsHandler,
 	apiKeyHandler *handlers.APIKeyHandler,
@@ -169,7 +176,13 @@ func setupRoutes(
 	webhookHandler *handlers.WebhookHandler,
 	auditHandler *handlers.AuditHandler,
 	templateHandler *handlers.MessageTemplateHandler,
+	whatsappService *services.WhatsAppService,
 ) {
+	
+	
+	fileSessionHandler := handlers.NewFileSessionHandler(sessionStore, whatsappService)
+	fileWebhookHandler := handlers.NewFileWebhookHandler(sessionStore)
+	fileTemplateHandler := handlers.NewFileTemplateHandler(sessionStore)
 	
 	r.GET("/", func(c *gin.Context) {
 		c.HTML(200, "index.html", gin.H{
@@ -268,16 +281,16 @@ func setupRoutes(
 			
 			sessions := protected.Group("/sessions")
 			{
-				sessions.POST("", sessionHandler.CreateSession)
-				sessions.GET("", sessionHandler.ListSessions)
-				sessions.GET("/:session_id", sessionHandler.GetSession)
-				sessions.GET("/:session_id/status", sessionHandler.GetSessionStatus)
-				sessions.POST("/:session_id/pair", sessionHandler.GeneratePairingCode)
-				sessions.POST("/:session_id/disconnect", sessionHandler.DisconnectSession)
-				sessions.DELETE("/:session_id", sessionHandler.DeleteSession)
+				sessions.POST("", fileSessionHandler.CreateSession)
+				sessions.GET("", fileSessionHandler.ListSessions)
+				sessions.GET("/:session_id", fileSessionHandler.GetSession)
+				sessions.GET("/:session_id/status", fileSessionHandler.GetSessionStatus)
+				sessions.POST("/:session_id/pair", fileSessionHandler.GeneratePairingCode)
+				sessions.POST("/:session_id/disconnect", fileSessionHandler.DisconnectSession)
+				sessions.DELETE("/:session_id", fileSessionHandler.DeleteSession)
 			}
 
-			
+
 			messages := protected.Group("/messages")
 			{
 				messages.POST("/text", messageHandler.SendTextMessage)
@@ -294,31 +307,31 @@ func setupRoutes(
 				messages.POST("/list", buttonHandler.SendListMessage)
 			}
 
-			
-			webhooks := protected.Group("/webhooks")
+
+			webhooks := protected.Group("/sessions/:session_id/webhooks")
 			{
-				webhooks.POST("", webhookHandler.CreateWebhook)
-				webhooks.GET("", webhookHandler.ListWebhooks)
-				webhooks.GET("/events", webhookHandler.GetWebhookEvents)
-				webhooks.DELETE("/:id", webhookHandler.DeleteWebhook)
+				webhooks.POST("", fileWebhookHandler.CreateWebhook)
+				webhooks.GET("", fileWebhookHandler.ListWebhooks)
+				webhooks.GET("/events", fileTemplateHandler.GetWebhookEvents)
+				webhooks.DELETE("/:id", fileWebhookHandler.DeleteWebhook)
 			}
 
-			
+
 			audit := protected.Group("/audit")
 			{
 				audit.GET("/logs", auditHandler.GetAuditLogs)
 				audit.GET("/summary", auditHandler.GetAuditSummary)
 			}
 
-			
-			templates := protected.Group("/templates")
+
+			templates := protected.Group("/sessions/:session_id/templates")
 			{
-				templates.POST("", templateHandler.CreateTemplate)
-				templates.GET("", templateHandler.ListTemplates)
-				templates.GET("/:id", templateHandler.GetTemplate)
-				templates.PUT("/:id", templateHandler.UpdateTemplate)
-				templates.DELETE("/:id", templateHandler.DeleteTemplate)
-				templates.POST("/:id/render", templateHandler.RenderTemplate)
+				templates.POST("", fileTemplateHandler.CreateTemplate)
+				templates.GET("", fileTemplateHandler.ListTemplates)
+				templates.GET("/:id", fileTemplateHandler.GetTemplate)
+				templates.PUT("/:id", fileTemplateHandler.UpdateTemplate)
+				templates.DELETE("/:id", fileTemplateHandler.DeleteTemplate)
+				templates.POST("/:id/render", fileTemplateHandler.RenderTemplate)
 			}
 		}
 	}

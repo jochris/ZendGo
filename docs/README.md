@@ -22,6 +22,17 @@ Dokumentasi lengkap **ZendGo WhatsApp Gateway** - Enterprise-grade WhatsApp Busi
 | [📊 Rate Limiting Guide](RATE_LIMITING_GUIDE.md) | Memahami dan mengelola rate limits |
 | [⚠️ Error Handling Guide](ERROR_HANDLING_GUIDE.md) | Panduan handling errors dan troubleshooting |
 
+### 🔗 Production Features
+| Dokumen | Deskripsi |
+|---------|-----------|
+| [🚀 Production Features](PRODUCTION_FEATURES.md) | Overview semua fitur production |
+| [📬 Webhook Guide](WEBHOOK_GUIDE.md) | Real-time webhook notifications |
+| [🔄 Message Queue](MESSAGE_QUEUE_GUIDE.md) | Async message processing |
+| [📊 Audit Logging](AUDIT_LOGGING_GUIDE.md) | Security audit trail |
+| [📝 Message Templates](MESSAGE_TEMPLATES_GUIDE.md) | Reusable message templates |
+| [🔐 Security Guide](SECURITY_GUIDE.md) | Security best practices |
+| [🏭 Production Deployment](PRODUCTION_DEPLOYMENT.md) | Deploy ke production |
+
 ### 🔗 Integration Guides
 | Dokumen | Deskripsi |
 |---------|-----------|
@@ -35,7 +46,7 @@ Dokumentasi lengkap **ZendGo WhatsApp Gateway** - Enterprise-grade WhatsApp Busi
 | [🔄 Webhook Guide](WEBHOOK_GUIDE.md) | Setup webhooks untuk real-time updates |
 | [🔍 Troubleshooting](TROUBLESHOOTING.md) | Solusi masalah umum |
 | [❓ FAQ](FAQ.md) | Pertanyaan yang sering diajukan |
-| [📝 Changelog](CHANGELOG.md) | Riwayat perubahan versi |
+| [📝 Changelog](../CHANGELOG.md) | Riwayat perubahan versi |
 
 ---
 

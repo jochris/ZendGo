@@ -1,309 +1,468 @@
-[90m2026-03-14T09:08:39Z[0m [32mINF[0m [1mmain.go:37[0m[36m >[0m [1mStarting ZendGo WhatsApp Gateway[0m [36mcomponent=[0mmain [36menvironment=[0mdevelopment [36mversion=[0m1.0.0
+[90m2026-03-14T13:02:02Z[0m [32mINF[0m [1mmain.go:38[0m[36m >[0m [1mStarting ZendGo WhatsApp Gateway[0m [36mcomponent=[0mmain [36menvironment=[0mdevelopment [36mversion=[0m1.0.0
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[36.181ms] [34;1m[rows:1][0m SELECT count(*) FROM information_schema.tables WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND table_type = 'BASE TABLE'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[28.007ms] [34;1m[rows:1][0m SELECT count(*) FROM information_schema.tables WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND table_type = 'BASE TABLE'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[4.212ms] [34;1m[rows:1][0m SELECT CURRENT_DATABASE()
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[2.907ms] [34;1m[rows:1][0m SELECT CURRENT_DATABASE()
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[40.553ms] [34;1m[rows:-][0m SELECT c.column_name, c.is_nullable = 'YES', c.udt_name, c.character_maximum_length, c.numeric_precision, c.numeric_precision_radix, c.numeric_scale, c.datetime_precision, 8 * typlen, c.column_default, pd.description, c.identity_increment FROM information_schema.columns AS c JOIN pg_type AS pgt ON c.udt_name = pgt.typname LEFT JOIN pg_catalog.pg_description as pd ON pd.objsubid = c.ordinal_position AND pd.objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = c.table_name AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = c.table_schema)) where table_catalog = 'postgres' AND table_schema = CURRENT_SCHEMA() AND table_name = 'sessions'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[49.449ms] [34;1m[rows:-][0m SELECT c.column_name, c.is_nullable = 'YES', c.udt_name, c.character_maximum_length, c.numeric_precision, c.numeric_precision_radix, c.numeric_scale, c.datetime_precision, 8 * typlen, c.column_default, pd.description, c.identity_increment FROM information_schema.columns AS c JOIN pg_type AS pgt ON c.udt_name = pgt.typname LEFT JOIN pg_catalog.pg_description as pd ON pd.objsubid = c.ordinal_position AND pd.objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = c.table_name AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = c.table_schema)) where table_catalog = 'postgres' AND table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.308ms] [34;1m[rows:-][0m SELECT * FROM "sessions" LIMIT 5
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[4.443ms] [34;1m[rows:-][0m SELECT * FROM "api_keys" LIMIT 5
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[29.021ms] [34;1m[rows:-][0m SELECT constraint_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'sessions' AND constraint_type = 'UNIQUE'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[30.068ms] [34;1m[rows:-][0m SELECT constraint_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'api_keys' AND constraint_type = 'UNIQUE'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[31.155ms] [34;1m[rows:-][0m SELECT c.column_name, constraint_name, constraint_type FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'sessions'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[26.677ms] [34;1m[rows:-][0m SELECT c.column_name, constraint_name, constraint_type FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'api_keys'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.931ms] [34;1m[rows:-][0m SELECT a.attname as column_name, format_type(a.atttypid, a.atttypmod) AS data_type
-		FROM pg_attribute a JOIN pg_class b ON a.attrelid = b.oid AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA())
-		WHERE a.attnum > 0 -- hide internal columns
-		AND NOT a.attisdropped -- hide deleted columns
-		AND b.relname = 'sessions'
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[8.909ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[6.762ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'api_key') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[6.692ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'phone_number') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[6.800ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'session_id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[7.400ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'status') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[7.499ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'pairing_code') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.284ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'pairing_code_exp') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.158ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'device_name') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.117ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'device_manufacturer') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.187ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'device_model') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.367ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'platform_type') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.182ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'created_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.183ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'updated_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.267ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'sessions' AND column_name = 'last_active_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'sessions' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[6.536ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'sessions' AND indexname = 'idx_sessions_api_key' AND schemaname = CURRENT_SCHEMA()
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.879ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'sessions' AND indexname = 'idx_sessions_session_id' AND schemaname = CURRENT_SCHEMA()
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.289ms] [34;1m[rows:1][0m SELECT count(*) FROM information_schema.tables WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND table_type = 'BASE TABLE'
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.371ms] [34;1m[rows:1][0m SELECT CURRENT_DATABASE()
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[18.065ms] [34;1m[rows:-][0m SELECT c.column_name, c.is_nullable = 'YES', c.udt_name, c.character_maximum_length, c.numeric_precision, c.numeric_precision_radix, c.numeric_scale, c.datetime_precision, 8 * typlen, c.column_default, pd.description, c.identity_increment FROM information_schema.columns AS c JOIN pg_type AS pgt ON c.udt_name = pgt.typname LEFT JOIN pg_catalog.pg_description as pd ON pd.objsubid = c.ordinal_position AND pd.objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = c.table_name AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = c.table_schema)) where table_catalog = 'postgres' AND table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys'
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.596ms] [34;1m[rows:-][0m SELECT * FROM "api_keys" LIMIT 5
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[21.947ms] [34;1m[rows:-][0m SELECT constraint_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'api_keys' AND constraint_type = 'UNIQUE'
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[24.887ms] [34;1m[rows:-][0m SELECT c.column_name, constraint_name, constraint_type FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'api_keys'
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.092ms] [34;1m[rows:-][0m SELECT a.attname as column_name, format_type(a.atttypid, a.atttypmod) AS data_type
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[2.529ms] [34;1m[rows:-][0m SELECT a.attname as column_name, format_type(a.atttypid, a.atttypmod) AS data_type
 		FROM pg_attribute a JOIN pg_class b ON a.attrelid = b.oid AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA())
 		WHERE a.attnum > 0 -- hide internal columns
 		AND NOT a.attisdropped -- hide deleted columns
 		AND b.relname = 'api_keys'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.285ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[8.807ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.243ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'key') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[7.036ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'key') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.362ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'name') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[7.443ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'name') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.480ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'user_id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[6.970ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'user_id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.456ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'is_active') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[7.056ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'is_active') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.264ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'rate_limit') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[7.420ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'rate_limit') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.229ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'rate_window') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.334ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'rate_window') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.380ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'created_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.371ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'created_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.527ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'updated_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.331ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'api_keys' AND column_name = 'updated_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'api_keys' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[3.284ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'api_keys' AND indexname = 'idx_api_keys_key' AND schemaname = CURRENT_SCHEMA()
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[20.887ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'api_keys' AND indexname = 'idx_api_keys_key' AND schemaname = CURRENT_SCHEMA()
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[3.007ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'api_keys' AND indexname = 'idx_api_keys_user_id' AND schemaname = CURRENT_SCHEMA()
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[2.726ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'api_keys' AND indexname = 'idx_api_keys_user_id' AND schemaname = CURRENT_SCHEMA()
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.376ms] [34;1m[rows:1][0m SELECT count(*) FROM information_schema.tables WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND table_type = 'BASE TABLE'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[2.181ms] [34;1m[rows:1][0m SELECT count(*) FROM information_schema.tables WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND table_type = 'BASE TABLE'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.615ms] [34;1m[rows:1][0m SELECT CURRENT_DATABASE()
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[0.407ms] [34;1m[rows:1][0m SELECT CURRENT_DATABASE()
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[19.485ms] [34;1m[rows:-][0m SELECT c.column_name, c.is_nullable = 'YES', c.udt_name, c.character_maximum_length, c.numeric_precision, c.numeric_precision_radix, c.numeric_scale, c.datetime_precision, 8 * typlen, c.column_default, pd.description, c.identity_increment FROM information_schema.columns AS c JOIN pg_type AS pgt ON c.udt_name = pgt.typname LEFT JOIN pg_catalog.pg_description as pd ON pd.objsubid = c.ordinal_position AND pd.objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = c.table_name AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = c.table_schema)) where table_catalog = 'postgres' AND table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[18.020ms] [34;1m[rows:-][0m SELECT c.column_name, c.is_nullable = 'YES', c.udt_name, c.character_maximum_length, c.numeric_precision, c.numeric_precision_radix, c.numeric_scale, c.datetime_precision, 8 * typlen, c.column_default, pd.description, c.identity_increment FROM information_schema.columns AS c JOIN pg_type AS pgt ON c.udt_name = pgt.typname LEFT JOIN pg_catalog.pg_description as pd ON pd.objsubid = c.ordinal_position AND pd.objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = c.table_name AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = c.table_schema)) where table_catalog = 'postgres' AND table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.865ms] [34;1m[rows:-][0m SELECT * FROM "rate_limits" LIMIT 5
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[4.032ms] [34;1m[rows:-][0m SELECT * FROM "rate_limits" LIMIT 5
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[22.829ms] [34;1m[rows:-][0m SELECT constraint_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'rate_limits' AND constraint_type = 'UNIQUE'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[22.352ms] [34;1m[rows:-][0m SELECT constraint_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'rate_limits' AND constraint_type = 'UNIQUE'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[24.330ms] [34;1m[rows:-][0m SELECT c.column_name, constraint_name, constraint_type FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'rate_limits'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[23.318ms] [34;1m[rows:-][0m SELECT c.column_name, constraint_name, constraint_type FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'rate_limits'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.599ms] [34;1m[rows:-][0m SELECT a.attname as column_name, format_type(a.atttypid, a.atttypmod) AS data_type
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.659ms] [34;1m[rows:-][0m SELECT a.attname as column_name, format_type(a.atttypid, a.atttypmod) AS data_type
 		FROM pg_attribute a JOIN pg_class b ON a.attrelid = b.oid AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA())
 		WHERE a.attnum > 0 -- hide internal columns
 		AND NOT a.attisdropped -- hide deleted columns
 		AND b.relname = 'rate_limits'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.249ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.290ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.061ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'api_key') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.142ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'api_key') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.568ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'endpoint') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.306ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'endpoint') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.501ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'count') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[0.871ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'count') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.101ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'reset_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[0.900ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'reset_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.962ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'created_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.164ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'created_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.104ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'updated_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.835ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'rate_limits' AND column_name = 'updated_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'rate_limits' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.859ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'rate_limits' AND indexname = 'idx_rate_limits_api_key' AND schemaname = CURRENT_SCHEMA()
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[8.040ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'rate_limits' AND indexname = 'idx_rate_limits_api_key' AND schemaname = CURRENT_SCHEMA()
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.668ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'rate_limits' AND indexname = 'idx_rate_limits_reset_at' AND schemaname = CURRENT_SCHEMA()
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[3.994ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'rate_limits' AND indexname = 'idx_rate_limits_reset_at' AND schemaname = CURRENT_SCHEMA()
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.293ms] [34;1m[rows:1][0m SELECT count(*) FROM information_schema.tables WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND table_type = 'BASE TABLE'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[2.557ms] [34;1m[rows:1][0m SELECT count(*) FROM information_schema.tables WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND table_type = 'BASE TABLE'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.425ms] [34;1m[rows:1][0m SELECT CURRENT_DATABASE()
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[0.473ms] [34;1m[rows:1][0m SELECT CURRENT_DATABASE()
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[19.932ms] [34;1m[rows:-][0m SELECT c.column_name, c.is_nullable = 'YES', c.udt_name, c.character_maximum_length, c.numeric_precision, c.numeric_precision_radix, c.numeric_scale, c.datetime_precision, 8 * typlen, c.column_default, pd.description, c.identity_increment FROM information_schema.columns AS c JOIN pg_type AS pgt ON c.udt_name = pgt.typname LEFT JOIN pg_catalog.pg_description as pd ON pd.objsubid = c.ordinal_position AND pd.objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = c.table_name AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = c.table_schema)) where table_catalog = 'postgres' AND table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[20.089ms] [34;1m[rows:-][0m SELECT c.column_name, c.is_nullable = 'YES', c.udt_name, c.character_maximum_length, c.numeric_precision, c.numeric_precision_radix, c.numeric_scale, c.datetime_precision, 8 * typlen, c.column_default, pd.description, c.identity_increment FROM information_schema.columns AS c JOIN pg_type AS pgt ON c.udt_name = pgt.typname LEFT JOIN pg_catalog.pg_description as pd ON pd.objsubid = c.ordinal_position AND pd.objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = c.table_name AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = c.table_schema)) where table_catalog = 'postgres' AND table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[2.337ms] [34;1m[rows:-][0m SELECT * FROM "message_logs" LIMIT 5
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[13.107ms] [34;1m[rows:-][0m SELECT * FROM "audit_logs" LIMIT 5
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[22.257ms] [34;1m[rows:-][0m SELECT constraint_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'message_logs' AND constraint_type = 'UNIQUE'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[24.056ms] [34;1m[rows:-][0m SELECT constraint_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'audit_logs' AND constraint_type = 'UNIQUE'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[26.451ms] [34;1m[rows:-][0m SELECT c.column_name, constraint_name, constraint_type FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'message_logs'
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[26.437ms] [34;1m[rows:-][0m SELECT c.column_name, constraint_name, constraint_type FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_catalog, table_name, constraint_name) JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema AND tc.table_name = c.table_name AND ccu.column_name = c.column_name WHERE constraint_type IN ('PRIMARY KEY', 'UNIQUE') AND c.table_catalog = 'postgres' AND c.table_schema = CURRENT_SCHEMA() AND c.table_name = 'audit_logs'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.948ms] [34;1m[rows:-][0m SELECT a.attname as column_name, format_type(a.atttypid, a.atttypmod) AS data_type
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[2.002ms] [34;1m[rows:-][0m SELECT a.attname as column_name, format_type(a.atttypid, a.atttypmod) AS data_type
 		FROM pg_attribute a JOIN pg_class b ON a.attrelid = b.oid AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA())
 		WHERE a.attnum > 0 -- hide internal columns
 		AND NOT a.attisdropped -- hide deleted columns
-		AND b.relname = 'message_logs'
+		AND b.relname = 'audit_logs'
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.579ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.341ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.984ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'api_key') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.620ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'api_key') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.666ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'session_id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.581ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'action') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.388ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'recipient') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.560ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'resource') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.246ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'message_type') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.485ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'resource_id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.813ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'content') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[4.075ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'ip_address') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.507ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'message_id') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[2.907ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'user_agent') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.270ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'status') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.550ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'status_code') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.143ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'error') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.397ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'request_body') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.064ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'footer') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.402ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'response_body') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.723ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'metadata') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[1.451ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'audit_logs' AND column_name = 'created_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'audit_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.969ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'retry_count') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[3.252ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'audit_logs' AND indexname = 'idx_audit_logs_api_key' AND schemaname = CURRENT_SCHEMA()
 
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.864ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'created_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[1.170ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'delivered_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.958ms] [34;1m[rows:0][0m SELECT description FROM pg_catalog.pg_description WHERE objsubid = (SELECT ordinal_position FROM information_schema.columns WHERE table_schema = CURRENT_SCHEMA() AND table_name = 'message_logs' AND column_name = 'read_at') AND objoid = (SELECT oid FROM pg_catalog.pg_class WHERE relname = 'message_logs' AND relnamespace = (SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = CURRENT_SCHEMA()))
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.938ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'message_logs' AND indexname = 'idx_message_logs_api_key' AND schemaname = CURRENT_SCHEMA()
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.823ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'message_logs' AND indexname = 'idx_message_logs_session_id' AND schemaname = CURRENT_SCHEMA()
-
-2026/03/14 09:08:39 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
-[0m[33m[0.734ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'message_logs' AND indexname = 'idx_message_logs_message_id' AND schemaname = CURRENT_SCHEMA()
-2026/03/14 09:08:39 Database connection established and migrated successfully
-[90m2026-03-14T09:08:39Z[0m [32mINF[0m [1mmain.go:50[0m[36m >[0m [1mMemory cache initialized[0m [36mcomponent=[0mmain [36minitial_capacity=[0m0
+2026/03/14 13:02:02 [32m/data/data/com.termux/files/home/ZendGo2/database/database.go:38
+[0m[33m[3.256ms] [34;1m[rows:1][0m SELECT count(*) FROM pg_indexes WHERE tablename = 'audit_logs' AND indexname = 'idx_audit_logs_created_at' AND schemaname = CURRENT_SCHEMA()
+2026/03/14 13:02:02 Database connection established and migrated successfully
+[90m2026-03-14T13:02:02Z[0m [32mINF[0m [1mmain.go:51[0m[36m >[0m [1mMemory cache initialized[0m [36mcomponent=[0mmain [36minitial_capacity=[0m0
+[90m2026-03-14T13:02:02Z[0m [32mINF[0m [1mmain.go:58[0m[36m >[0m [1mFile session store initialized[0m [36mbase_dir=[0m/data/data/com.termux/files/home/ZendGo2/users/sessions [36mcomponent=[0mmain
 [GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
  - using env:	export GIN_MODE=release
  - using code:	gin.SetMode(gin.ReleaseMode)
 
 [GIN-debug] Loaded HTML Templates (2): 
-	- index.html
 	- 
+	- index.html
 
-[GIN-debug] GET    /                         --> main.setupRoutes.func1 (4 handlers)
-[GIN-debug] GET    /health                   --> zendgo/handlers.(*HealthHandler).Health-fm (4 handlers)
-[GIN-debug] GET    /ready                    --> zendgo/handlers.(*HealthHandler).Ready-fm (4 handlers)
-[GIN-debug] GET    /live                     --> zendgo/handlers.(*HealthHandler).Live-fm (4 handlers)
-[GIN-debug] GET    /stats                    --> zendgo/handlers.(*HealthHandler).Stats-fm (4 handlers)
-[GIN-debug] GET    /metrics                  --> zendgo/handlers.(*MetricsHandler).Metrics-fm (4 handlers)
-[GIN-debug] GET    /metrics/json             --> zendgo/handlers.(*MetricsHandler).MetricsJSON-fm (4 handlers)
-[GIN-debug] GET    /docs                     --> main.setupRoutes.func2 (4 handlers)
-[GIN-debug] POST   /api/keys                 --> zendgo/handlers.(*APIKeyHandler).CreateAPIKey-fm (4 handlers)
-[GIN-debug] GET    /api/keys                 --> zendgo/handlers.(*APIKeyHandler).ListAPIKeys-fm (4 handlers)
-[GIN-debug] GET    /api/keys/:key            --> zendgo/handlers.(*APIKeyHandler).GetAPIKey-fm (4 handlers)
-[GIN-debug] DELETE /api/keys/:key            --> zendgo/handlers.(*APIKeyHandler).RevokeAPIKey-fm (4 handlers)
-[GIN-debug] PUT    /api/keys/:key            --> zendgo/handlers.(*APIKeyHandler).UpdateAPIKey-fm (4 handlers)
-[GIN-debug] DELETE /api/keys/:key/permanent  --> zendgo/handlers.(*APIKeyHandler).DeleteAPIKey-fm (4 handlers)
-[GIN-debug] POST   /api/sessions             --> zendgo/handlers.(*SessionHandler).CreateSession-fm (6 handlers)
-[GIN-debug] GET    /api/sessions             --> zendgo/handlers.(*SessionHandler).ListSessions-fm (6 handlers)
-[GIN-debug] GET    /api/sessions/:session_id --> zendgo/handlers.(*SessionHandler).GetSession-fm (6 handlers)
-[GIN-debug] GET    /api/sessions/:session_id/status --> zendgo/handlers.(*SessionHandler).GetSessionStatus-fm (6 handlers)
-[GIN-debug] POST   /api/sessions/:session_id/pair --> zendgo/handlers.(*SessionHandler).GeneratePairingCode-fm (6 handlers)
-[GIN-debug] POST   /api/sessions/:session_id/disconnect --> zendgo/handlers.(*SessionHandler).DisconnectSession-fm (6 handlers)
-[GIN-debug] DELETE /api/sessions/:session_id --> zendgo/handlers.(*SessionHandler).DeleteSession-fm (6 handlers)
-[GIN-debug] POST   /api/messages/text        --> zendgo/handlers.(*MessageHandler).SendTextMessage-fm (6 handlers)
-[GIN-debug] POST   /api/messages/image       --> zendgo/handlers.(*MessageHandler).SendImageMessage-fm (6 handlers)
-[GIN-debug] POST   /api/messages/video       --> zendgo/handlers.(*MessageHandler).SendVideoMessage-fm (6 handlers)
-[GIN-debug] POST   /api/messages/document    --> zendgo/handlers.(*MessageHandler).SendDocumentMessage-fm (6 handlers)
-[GIN-debug] POST   /api/messages/audio       --> zendgo/handlers.(*MessageHandler).SendAudioMessage-fm (6 handlers)
-[GIN-debug] POST   /api/messages/location    --> zendgo/handlers.(*MessageHandler).SendLocationMessage-fm (6 handlers)
-[GIN-debug] POST   /api/messages/contact     --> zendgo/handlers.(*MessageHandler).SendContactMessage-fm (6 handlers)
-[GIN-debug] GET    /api/messages/history     --> zendgo/handlers.(*MessageHandler).GetMessageLogs-fm (6 handlers)
-[GIN-debug] GET    /api/messages/history/:id --> zendgo/handlers.(*MessageHandler).GetMessageDetail-fm (6 handlers)
-[GIN-debug] POST   /api/messages/cta-button  --> zendgo/handlers.(*ButtonHandler).SendCTAButtonMessage-fm (6 handlers)
-[GIN-debug] POST   /api/messages/list        --> zendgo/handlers.(*ButtonHandler).SendListMessage-fm (6 handlers)
-[90m2026-03-14T09:08:39Z[0m [32mINF[0m [1mmain.go:91[0m[36m >[0m [1mHTTP server started[0m [36maddress=[0m:3000 [36mcomponent=[0mmain [36menvironment=[0mdevelopment [36mlog_format=[0mconsole [36mlog_level=[0minfo [36mtls_enabled=[0mfalse
-[90m2026-03-14T09:08:39Z[0m [32mINF[0m [1mmain.go:93[0m[36m >[0m [1mDatabase connected[0m [36mcomponent=[0mmain [36mdatabase=[0mPostgreSQL [36mhost=[0mlocalhost [36mport=[0m5432
-[90m2026-03-14T09:08:39Z[0m [32mINF[0m [1mmain.go:94[0m[36m >[0m [1mRate limiting configured[0m [36mcomponent=[0mmain [36mrate_limit=[0m100 [36mwindow_seconds=[0m3600
-[90m2026-03-14T09:08:39Z[0m [31mFTL[0m [1mmain.go:108[0m[36m >[0m [1mServer failed to start[0m [36merror=[0m[31m[1m"listen tcp :3000: bind: address already in use"[0m[0m [36mcomponent=[0mmain
+[GIN-debug] GET    /                         --> main.setupRoutes.func1 (6 handlers)
+[GIN-debug] GET    /health                   --> zendgo/handlers.(*HealthHandler).Health-fm (6 handlers)
+[GIN-debug] GET    /ready                    --> zendgo/handlers.(*HealthHandler).Ready-fm (6 handlers)
+[GIN-debug] GET    /live                     --> zendgo/handlers.(*HealthHandler).Live-fm (6 handlers)
+[GIN-debug] GET    /stats                    --> zendgo/handlers.(*HealthHandler).Stats-fm (6 handlers)
+[GIN-debug] GET    /metrics                  --> zendgo/handlers.(*MetricsHandler).Metrics-fm (6 handlers)
+[GIN-debug] GET    /metrics/json             --> zendgo/handlers.(*MetricsHandler).MetricsJSON-fm (6 handlers)
+[GIN-debug] GET    /docs                     --> main.setupRoutes.func2 (6 handlers)
+[GIN-debug] POST   /api/keys                 --> zendgo/handlers.(*APIKeyHandler).CreateAPIKey-fm (6 handlers)
+[GIN-debug] GET    /api/keys                 --> zendgo/handlers.(*APIKeyHandler).ListAPIKeys-fm (6 handlers)
+[GIN-debug] GET    /api/keys/:key            --> zendgo/handlers.(*APIKeyHandler).GetAPIKey-fm (6 handlers)
+[GIN-debug] DELETE /api/keys/:key            --> zendgo/handlers.(*APIKeyHandler).RevokeAPIKey-fm (6 handlers)
+[GIN-debug] PUT    /api/keys/:key            --> zendgo/handlers.(*APIKeyHandler).UpdateAPIKey-fm (6 handlers)
+[GIN-debug] DELETE /api/keys/:key/permanent  --> zendgo/handlers.(*APIKeyHandler).DeleteAPIKey-fm (6 handlers)
+[GIN-debug] POST   /api/sessions             --> zendgo/handlers.(*FileSessionHandler).CreateSession-fm (8 handlers)
+[GIN-debug] GET    /api/sessions             --> zendgo/handlers.(*FileSessionHandler).ListSessions-fm (8 handlers)
+[GIN-debug] GET    /api/sessions/:session_id --> zendgo/handlers.(*FileSessionHandler).GetSession-fm (8 handlers)
+[GIN-debug] GET    /api/sessions/:session_id/status --> zendgo/handlers.(*FileSessionHandler).GetSessionStatus-fm (8 handlers)
+[GIN-debug] POST   /api/sessions/:session_id/pair --> zendgo/handlers.(*FileSessionHandler).GeneratePairingCode-fm (8 handlers)
+[GIN-debug] POST   /api/sessions/:session_id/disconnect --> zendgo/handlers.(*FileSessionHandler).DisconnectSession-fm (8 handlers)
+[GIN-debug] DELETE /api/sessions/:session_id --> zendgo/handlers.(*FileSessionHandler).DeleteSession-fm (8 handlers)
+[GIN-debug] POST   /api/messages/text        --> zendgo/handlers.(*MessageHandler).SendTextMessage-fm (8 handlers)
+[GIN-debug] POST   /api/messages/image       --> zendgo/handlers.(*MessageHandler).SendImageMessage-fm (8 handlers)
+[GIN-debug] POST   /api/messages/video       --> zendgo/handlers.(*MessageHandler).SendVideoMessage-fm (8 handlers)
+[GIN-debug] POST   /api/messages/document    --> zendgo/handlers.(*MessageHandler).SendDocumentMessage-fm (8 handlers)
+[GIN-debug] POST   /api/messages/audio       --> zendgo/handlers.(*MessageHandler).SendAudioMessage-fm (8 handlers)
+[GIN-debug] POST   /api/messages/location    --> zendgo/handlers.(*MessageHandler).SendLocationMessage-fm (8 handlers)
+[GIN-debug] POST   /api/messages/contact     --> zendgo/handlers.(*MessageHandler).SendContactMessage-fm (8 handlers)
+[GIN-debug] GET    /api/messages/history     --> zendgo/handlers.(*MessageHandler).GetMessageLogs-fm (8 handlers)
+[GIN-debug] GET    /api/messages/history/:id --> zendgo/handlers.(*MessageHandler).GetMessageDetail-fm (8 handlers)
+[GIN-debug] POST   /api/messages/cta-button  --> zendgo/handlers.(*ButtonHandler).SendCTAButtonMessage-fm (8 handlers)
+[GIN-debug] POST   /api/messages/list        --> zendgo/handlers.(*ButtonHandler).SendListMessage-fm (8 handlers)
+[GIN-debug] POST   /api/sessions/:session_id/webhooks --> zendgo/handlers.(*FileWebhookHandler).CreateWebhook-fm (8 handlers)
+[GIN-debug] GET    /api/sessions/:session_id/webhooks --> zendgo/handlers.(*FileWebhookHandler).ListWebhooks-fm (8 handlers)
+[GIN-debug] GET    /api/sessions/:session_id/webhooks/events --> zendgo/handlers.(*FileTemplateHandler).GetWebhookEvents-fm (8 handlers)
+[GIN-debug] DELETE /api/sessions/:session_id/webhooks/:id --> zendgo/handlers.(*FileWebhookHandler).DeleteWebhook-fm (8 handlers)
+[GIN-debug] GET    /api/audit/logs           --> zendgo/handlers.(*AuditHandler).GetAuditLogs-fm (8 handlers)
+[GIN-debug] GET    /api/audit/summary        --> zendgo/handlers.(*AuditHandler).GetAuditSummary-fm (8 handlers)
+[GIN-debug] POST   /api/sessions/:session_id/templates --> zendgo/handlers.(*FileTemplateHandler).CreateTemplate-fm (8 handlers)
+[GIN-debug] GET    /api/sessions/:session_id/templates --> zendgo/handlers.(*FileTemplateHandler).ListTemplates-fm (8 handlers)
+[GIN-debug] GET    /api/sessions/:session_id/templates/:id --> zendgo/handlers.(*FileTemplateHandler).GetTemplate-fm (8 handlers)
+[GIN-debug] PUT    /api/sessions/:session_id/templates/:id --> zendgo/handlers.(*FileTemplateHandler).UpdateTemplate-fm (8 handlers)
+[GIN-debug] DELETE /api/sessions/:session_id/templates/:id --> zendgo/handlers.(*FileTemplateHandler).DeleteTemplate-fm (8 handlers)
+[GIN-debug] POST   /api/sessions/:session_id/templates/:id/render --> zendgo/handlers.(*FileTemplateHandler).RenderTemplate-fm (8 handlers)
+[90m2026-03-14T13:02:02Z[0m [32mINF[0m [1mmain.go:107[0m[36m >[0m [1mHTTP server started[0m [36maddress=[0m:3000 [36mcomponent=[0mmain [36menvironment=[0mdevelopment [36mlog_format=[0mconsole [36mlog_level=[0minfo [36mtls_enabled=[0mfalse
+[90m2026-03-14T13:02:02Z[0m [32mINF[0m [1mmain.go:109[0m[36m >[0m [1mDatabase connected[0m [36mcomponent=[0mmain [36mdatabase=[0mPostgreSQL [36mhost=[0mlocalhost [36mport=[0m5432
+[90m2026-03-14T13:02:02Z[0m [32mINF[0m [1mmain.go:110[0m[36m >[0m [1mRate limiting configured[0m [36mcomponent=[0mmain [36mrate_limit=[0m100 [36mwindow_seconds=[0m3600
+[90m2026-03-14T13:02:02Z[0m [32mINF[0m [1mmain.go:358[0m[36m >[0m [1mMetrics server started[0m [36maddress=[0m:9090 [36mcomponent=[0mmain
+
+2026/03/14 13:02:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[17.627ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:02:12.578' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:02:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.198ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:02:22.58' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:02:29 [32m/data/data/com.termux/files/home/ZendGo2/services/apikey.go:49
+[0m[33m[14.378ms] [34;1m[rows:1][0m INSERT INTO "api_keys" ("key","name","user_id","is_active","rate_limit","rate_window","created_at","updated_at") VALUES ('zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65','File Session Test','',true,1000,3600,'2026-03-14 13:02:29.184','2026-03-14 13:02:29.184') RETURNING "id"
+
+2026/03/14 13:02:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.561ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:02:32.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:02:41 [32m/data/data/com.termux/files/home/ZendGo2/services/apikey.go:60
+[0m[33m[4.004ms] [34;1m[rows:1][0m SELECT * FROM "api_keys" WHERE key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND is_active = true ORDER BY "api_keys"."id" LIMIT 1
+
+2026/03/14 13:02:41 [31;1m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:92 [35;1mrecord not found
+[0m[33m[3.200ms] [34;1m[rows:0][0m SELECT * FROM "rate_limits" WHERE api_key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND endpoint = '/api/sessions' AND reset_at > '2026-03-14 13:02:41.309' ORDER BY "rate_limits"."id" LIMIT 1
+
+2026/03/14 13:02:41 [32m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:104
+[0m[33m[9.732ms] [34;1m[rows:1][0m INSERT INTO "rate_limits" ("api_key","endpoint","count","reset_at","created_at","updated_at") VALUES ('zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65','/api/sessions',1,'2026-03-14 14:02:41.309','2026-03-14 13:02:41.312','2026-03-14 13:02:41.312') RETURNING "id"
+
+2026/03/14 13:02:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.833ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:02:42.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:02:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.101ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:02:52.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:03:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.363ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:03:02.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:03:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.241ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:03:12.584' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:03:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.601ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:03:22.584' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:03:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.361ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:03:32.586' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:03:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.744ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:03:42.582' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:03:47 [32m/data/data/com.termux/files/home/ZendGo2/services/apikey.go:60
+[0m[33m[1.543ms] [34;1m[rows:1][0m SELECT * FROM "api_keys" WHERE key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND is_active = true ORDER BY "api_keys"."id" LIMIT 1
+
+2026/03/14 13:03:47 [32m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:92
+[0m[33m[0.988ms] [34;1m[rows:1][0m SELECT * FROM "rate_limits" WHERE api_key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND endpoint = '/api/sessions' AND reset_at > '2026-03-14 13:03:47.615' ORDER BY "rate_limits"."id" LIMIT 1
+
+2026/03/14 13:03:47 [32m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:120
+[0m[33m[10.186ms] [34;1m[rows:1][0m UPDATE "rate_limits" SET "api_key"='zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65',"endpoint"='/api/sessions',"count"=2,"reset_at"='2026-03-14 14:02:41.309',"created_at"='2026-03-14 13:02:41.312',"updated_at"='2026-03-14 13:03:47.616' WHERE "id" = 37
+
+2026/03/14 13:03:47 [32m/data/data/com.termux/files/home/ZendGo2/services/apikey.go:60
+[0m[33m[3.669ms] [34;1m[rows:1][0m SELECT * FROM "api_keys" WHERE key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND is_active = true ORDER BY "api_keys"."id" LIMIT 1
+
+2026/03/14 13:03:47 [31;1m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:92 [35;1mrecord not found
+[0m[33m[1.082ms] [34;1m[rows:0][0m SELECT * FROM "rate_limits" WHERE api_key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND endpoint = '/api/sessions/6281234567890_20260314130241/webhooks' AND reset_at > '2026-03-14 13:03:47.663' ORDER BY "rate_limits"."id" LIMIT 1
+
+2026/03/14 13:03:47 [32m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:104
+[0m[33m[2.315ms] [34;1m[rows:1][0m INSERT INTO "rate_limits" ("api_key","endpoint","count","reset_at","created_at","updated_at") VALUES ('zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65','/api/sessions/6281234567890_20260314130241/webhooks',1,'2026-03-14 14:03:47.663','2026-03-14 13:03:47.664','2026-03-14 13:03:47.664') RETURNING "id"
+
+2026/03/14 13:03:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.900ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:03:52.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:04:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.486ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:04:02.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:04:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[4.592ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:04:12.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:04:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.553ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:04:22.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:04:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.019ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:04:32.578' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:04:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.903ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:04:42.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:04:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.818ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:04:52.577' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:05:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.007ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:05:02.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:05:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.313ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:05:12.583' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:05:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.499ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:05:22.579' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:05:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.797ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:05:32.576' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:05:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.685ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:05:42.581' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:05:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.519ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:05:52.582' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:06:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.541ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:06:02.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:06:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.591ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:06:12.582' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:06:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[8.103ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:06:22.577' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:06:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[30.886ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:06:32.576' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:06:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[13.819ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:06:42.584' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:06:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[30.497ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:06:52.582' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:07:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.986ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:07:02.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:07:08 [32m/data/data/com.termux/files/home/ZendGo2/services/apikey.go:60
+[0m[33m[22.584ms] [34;1m[rows:1][0m SELECT * FROM "api_keys" WHERE key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND is_active = true ORDER BY "api_keys"."id" LIMIT 1
+
+2026/03/14 13:07:08 [31;1m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:92 [35;1mrecord not found
+[0m[33m[2.154ms] [34;1m[rows:0][0m SELECT * FROM "rate_limits" WHERE api_key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND endpoint = '/api/sessions/6281234567890_20260314130241/templates' AND reset_at > '2026-03-14 13:07:08.886' ORDER BY "rate_limits"."id" LIMIT 1
+
+2026/03/14 13:07:08 [32m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:104
+[0m[33m[10.318ms] [34;1m[rows:1][0m INSERT INTO "rate_limits" ("api_key","endpoint","count","reset_at","created_at","updated_at") VALUES ('zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65','/api/sessions/6281234567890_20260314130241/templates',1,'2026-03-14 14:07:08.886','2026-03-14 13:07:08.889','2026-03-14 13:07:08.889') RETURNING "id"
+
+2026/03/14 13:07:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.443ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:07:12.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:07:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.493ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:07:22.584' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:07:24 [32m/data/data/com.termux/files/home/ZendGo2/services/apikey.go:60
+[0m[33m[1.372ms] [34;1m[rows:1][0m SELECT * FROM "api_keys" WHERE key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND is_active = true ORDER BY "api_keys"."id" LIMIT 1
+
+2026/03/14 13:07:24 [31;1m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:92 [35;1mrecord not found
+[0m[33m[0.728ms] [34;1m[rows:0][0m SELECT * FROM "rate_limits" WHERE api_key = 'zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65' AND endpoint = '/api/sessions/6281234567890_20260314130241/templates/1773493628906681100/render' AND reset_at > '2026-03-14 13:07:24.067' ORDER BY "rate_limits"."id" LIMIT 1
+
+2026/03/14 13:07:24 [32m/data/data/com.termux/files/home/ZendGo2/middleware/middleware.go:104
+[0m[33m[3.175ms] [34;1m[rows:1][0m INSERT INTO "rate_limits" ("api_key","endpoint","count","reset_at","created_at","updated_at") VALUES ('zendgo_98258c701cf7efd6b3fdb86e80f32832f073f9b4a7b8c1fa5194a01755c95d65','/api/sessions/6281234567890_20260314130241/templates/1773493628906681100/render',1,'2026-03-14 14:07:24.067','2026-03-14 13:07:24.068','2026-03-14 13:07:24.068') RETURNING "id"
+
+2026/03/14 13:07:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.335ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:07:32.58' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:07:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.099ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:07:42.582' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:07:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.778ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:07:52.578' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:08:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.673ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:08:02.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:08:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.569ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:08:12.583' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:08:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.669ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:08:22.58' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:08:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.439ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:08:32.577' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:08:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.018ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:08:42.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:08:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.744ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:08:52.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:09:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.775ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:09:02.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:09:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[10.722ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:09:12.577' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:09:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[3.596ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:09:22.577' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:09:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.678ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:09:32.576' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:09:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.623ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:09:42.581' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:09:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.212ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:09:52.581' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:10:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.764ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:10:02.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:10:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.302ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:10:12.583' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:10:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.962ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:10:22.58' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:10:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[3.330ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:10:32.576' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:10:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[71.313ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:10:42.587' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:10:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.615ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:10:52.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:11:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.411ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:11:02.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:11:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.632ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:11:12.583' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:11:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.887ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:11:22.574' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:11:32 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.343ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:11:32.577' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:11:42 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.294ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:11:42.583' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:11:52 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[1.833ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:11:52.579' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:12:02 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.773ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:12:02.575' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:12:12 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[3.088ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:12:12.577' ORDER BY priority DESC, created_at ASC LIMIT 100
+
+2026/03/14 13:12:22 [32m/data/data/com.termux/files/home/ZendGo2/services/queue.go:243
+[0m[33m[2.623ms] [34;1m[rows:0][0m SELECT * FROM "message_queues" WHERE status = 'pending' AND scheduled_at <= '2026-03-14 13:12:22.575' ORDER BY priority DESC, created_at ASC LIMIT 100

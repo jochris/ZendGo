@@ -36,16 +36,11 @@ func InitDB(cfg *config.Config) error {
 
 	
 	err = DB.AutoMigrate(
-		&models.Session{},
+		
 		&models.APIKey{},
 		&models.RateLimit{},
-		&models.MessageLog{},
-		&models.Webhook{},
-		&models.WebhookEvent{},
 		&models.AuditLog{},
-		&models.MessageTemplate{},
-		&models.MessageQueue{},
-		&models.IPWhitelist{},
+		
 	)
 
 	if err != nil {

@@ -1,0 +1,17 @@
+{
+  "webhooks": [
+    {
+      "id": 1773493427668384458,
+      "url": "https://webhook.site/test",
+      "events": [
+        "message.sent"
+      ],
+      "secret": "whsec_2e1a04937c916285669688bbf9cb8d145c094e7d6a476a28dbff44ba268e932e",
+      "is_active": true,
+      "timeout": 30,
+      "retry_count": 3,
+      "created_at": "2026-03-14T13:03:47.66838701Z"
+    }
+  ],
+  "total": 1
+}

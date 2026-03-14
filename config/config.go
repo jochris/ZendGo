@@ -124,7 +124,7 @@ func LoadConfig() *Config {
 	backupSchedule := getEnv("BACKUP_SCHEDULE", "0 2 * * *") 
 	
 	
-	sessionDir := getEnv("SESSION_DIR", "/tmp/zendgo_sessions")
+	sessionDir := getEnv("SESSION_DIR", "/data/data/com.termux/files/home/ZendGo2/users/sessions")
 	
 	AppConfig = &Config{
 		
