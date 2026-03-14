@@ -1,0 +1,91 @@
+# Binaries
+zendgo
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+dependencies/
+
+# Go workspace file
+go.work
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Certificates
+certs/
+*.crt
+*.key
+*.csr
+*.pem
+*.p12
+
+# Backups
+backups/
+*.sql.gz
+*.sql
+
+# Session files
+/tmp/zendgo_sessions/
+*.session
+
+# Uploads
+uploads/
+temp/
+
+# Docker
+docker-compose.override.yml
+
+# Monitoring
+prometheus_data/
+grafana_data/
+
+# Coverage
+coverage.txt
+coverage.html
+coverage/
+
+# Profiling
+pprof/
+*.prof
+
+# Secrets
+secrets/
+*.secret
+*.key
+
+# Build
+dist/
+build/

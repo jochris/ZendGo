@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 	"time"
@@ -304,7 +305,8 @@ func (h *MessageHandler) SendLocationMessage(c *gin.Context) {
 
 	messageID, err := h.whatsappService.SendLocationMessage(req.SessionID, req.Recipient, req.Latitude, req.Longitude, req.Name, req.Address)
 	if err != nil {
-		content := string(rune(int(req.Latitude))) + "," + string(rune(int(req.Longitude)))
+		// Fixed: use fmt.Sprintf instead of string(rune())
+		content := fmt.Sprintf("%.6f,%.6f", req.Latitude, req.Longitude)
 		h.logMessage(apiKey, req.SessionID, req.Recipient, "location", content, "failed", err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"success": false,
@@ -314,7 +316,8 @@ func (h *MessageHandler) SendLocationMessage(c *gin.Context) {
 		return
 	}
 
-	content := string(rune(int(req.Latitude))) + "," + string(rune(int(req.Longitude)))
+	// Fixed: use fmt.Sprintf instead of string(rune())
+	content := fmt.Sprintf("%.6f,%.6f", req.Latitude, req.Longitude)
 	h.logMessage(apiKey, req.SessionID, req.Recipient, "location", content, "sent", "")
 
 	c.JSON(http.StatusOK, gin.H{

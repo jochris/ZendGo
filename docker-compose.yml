@@ -1,0 +1,218 @@
+version: '3.8'
+
+# ZendGo WhatsApp Gateway - Docker Compose
+# Complete stack for production deployment
+
+services:
+  # ============================================
+  # PostgreSQL Database
+  # ============================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: zendgo_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-zendgo2}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-zendgo_secure_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "${DB_PORT_EXTERNAL:-5432}:5432"
+    networks:
+      - zendgo_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-zendgo2}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  # ============================================
+  # ZendGo Application
+  # ============================================
+  zendgo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: zendgo_app
+    restart: unless-stopped
+    environment:
+      # Server
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      PORT: 3000
+      GIN_MODE: release
+      
+      # TLS/HTTPS
+      ENABLE_TLS: ${ENABLE_TLS:-false}
+      TLS_CERT_FILE: /app/certs/server.crt
+      TLS_KEY_FILE: /app/certs/server.key
+      
+      # Database
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-zendgo_secure_password}
+      DB_NAME: ${DB_NAME:-zendgo2}
+      DB_SSL_MODE: disable
+      DB_MAX_OPEN_CONNS: 25
+      DB_MAX_IDLE_CONNS: 5
+      DB_CONN_MAX_LIFETIME: 300
+      
+      # Security
+      JWT_SECRET: ${JWT_SECRET:-change_this_in_production}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      
+      # Rate Limiting
+      RATE_LIMIT_COUNT: ${RATE_LIMIT_COUNT:-100}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-3600}
+      
+      # Logging
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_FORMAT: json
+      
+      # Metrics
+      ENABLE_METRICS: "true"
+      METRICS_PORT: 9090
+      
+      # Session
+      SESSION_DIR: /tmp/zendgo_sessions
+      
+      # Backup
+      BACKUP_ENABLED: "true"
+      BACKUP_DIR: /app/backups
+      BACKUP_SCHEDULE: "0 2 * * *"
+    volumes:
+      - zendgo_backups:/app/backups
+      - zendgo_sessions:/tmp/zendgo_sessions
+      - ./certs:/app/certs:ro
+    ports:
+      - "${APP_PORT:-3000}:3000"
+      - "${METRICS_PORT:-9090}:9090"
+    networks:
+      - zendgo_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  # ============================================
+  # Automated Backups
+  # ============================================
+  backup:
+    image: postgres:16-alpine
+    container_name: zendgo_backup
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-zendgo_secure_password}
+      DB_NAME: ${DB_NAME:-zendgo2}
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: 7
+    volumes:
+      - zendgo_backups:/backups
+      - ./scripts/backup.sh:/backup.sh:ro
+    networks:
+      - zendgo_network
+    depends_on:
+      - postgres
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        echo "Setting up backup cron job..."
+        while true; do
+          PGPASSWORD="$DB_PASSWORD" /backup.sh
+          # Sleep until next backup (24 hours)
+          sleep 86400
+        done
+
+  # ============================================
+  # Prometheus Metrics (Optional)
+  # ============================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: zendgo_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    ports:
+      - "${PROMETHEUS_PORT:-9091}:9090"
+    networks:
+      - zendgo_network
+    depends_on:
+      - zendgo
+    profiles:
+      - monitoring
+
+  # ============================================
+  # Grafana Dashboard (Optional)
+  # ============================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: zendgo_grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_INSTALL_PLUGINS: grafana-clock-panel,grafana-simple-json-datasource
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    networks:
+      - zendgo_network
+    depends_on:
+      - prometheus
+    profiles:
+      - monitoring
+
+# ============================================
+# Networks
+# ============================================
+networks:
+  zendgo_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+# ============================================
+# Volumes
+# ============================================
+volumes:
+  postgres_data:
+    driver: local
+  zendgo_backups:
+    driver: local
+  zendgo_sessions:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local

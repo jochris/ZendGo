@@ -1,0 +1,17 @@
+# Prometheus configuration for ZendGo monitoring
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'zendgo'
+    static_configs:
+      - targets: ['zendgo:9090']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres:5432']
+    scrape_interval: 30s

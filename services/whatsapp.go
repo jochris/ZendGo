@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -14,6 +13,7 @@ import (
 
 	"zendgo/cache"
 	"zendgo/models"
+	"zendgo/utils/logger"
 
 	_ "github.com/mattn/go-sqlite3"
 	"go.mau.fi/whatsmeow"
@@ -200,17 +200,17 @@ func (s *WhatsAppService) createEventHandler(session *models.Session) func(inter
 	return func(evt interface{}) {
 		switch v := evt.(type) {
 		case *events.Connected:
-			log.Printf("Session %s connected", session.SessionID)
+			logger.Log.Info().Str("session_id", session.SessionID).Msg("Session connected")
 			s.updateSessionStatus(session.SessionID, "paired")
 			s.cache.Set(fmt.Sprintf("connected:%s", session.SessionID), true, 0)
 
 		case *events.Disconnected:
-			log.Printf("Session %s disconnected", session.SessionID)
+			logger.Log.Warn().Str("session_id", session.SessionID).Msg("Session disconnected")
 			s.updateSessionStatus(session.SessionID, "disconnected")
 			s.cache.Delete(fmt.Sprintf("connected:%s", session.SessionID))
 
 		case *events.LoggedOut:
-			log.Printf("Session %s logged out", session.SessionID)
+			logger.Log.Warn().Str("session_id", session.SessionID).Msg("Session logged out")
 			s.updateSessionStatus(session.SessionID, "disconnected")
 			s.cache.Delete(fmt.Sprintf("connected:%s", session.SessionID))
 
@@ -225,8 +225,10 @@ func (s *WhatsAppService) createEventHandler(session *models.Session) func(inter
 
 
 func (s *WhatsAppService) handleMessage(session *models.Session, evt *events.Message) {
-	
-	log.Printf("Received message from %s", evt.Info.SourceString)
+	logger.Log.Debug().
+		Str("session_id", session.SessionID).
+		Str("from", evt.Info.SourceString()).
+		Msg("Received message")
 }
 
 
@@ -724,4 +726,18 @@ func (s *WhatsAppService) SendListMessage(sessionID, recipient, title, footer, b
 	}
 
 	return resp.ID, nil
+}
+
+// DisconnectAll disconnects all active WhatsApp clients
+func (s *WhatsAppService) DisconnectAll() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for sessionID, client := range s.clients {
+		if client != nil {
+			client.Disconnect()
+			logger.Log.Info().Str("session_id", sessionID).Msg("WhatsApp client disconnected")
+		}
+		delete(s.clients, sessionID)
+	}
 }

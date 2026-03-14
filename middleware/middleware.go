@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -118,15 +119,14 @@ func RateLimitMiddleware(db *gorm.DB) gin.HandlerFunc {
 			rateLimitRecord.UpdatedAt = time.Now()
 			db.Save(&rateLimitRecord)
 		} else {
-			
 			c.Next()
 			return
 		}
 
-		
-		c.Header("X-RateLimit-Limit", string(rune(limit)))
-		c.Header("X-RateLimit-Remaining", string(rune(limit - rateLimitRecord.Count)))
-		c.Header("X-RateLimit-Reset", string(rune(rateLimitRecord.ResetAt.Unix())))
+		// Set rate limit headers (fixed: use strconv.Itoa instead of string(rune()))
+		c.Header("X-RateLimit-Limit", fmt.Sprintf("%d", limit))
+		c.Header("X-RateLimit-Remaining", fmt.Sprintf("%d", limit - rateLimitRecord.Count))
+		c.Header("X-RateLimit-Reset", fmt.Sprintf("%d", rateLimitRecord.ResetAt.Unix()))
 
 		c.Next()
 	}
