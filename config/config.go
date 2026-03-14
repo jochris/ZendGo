@@ -23,6 +23,7 @@ type Config struct {
 	DBPassword      string
 	DBName          string
 	DBSSLMode       string
+	DBSSLRootCert   string
 	DBMaxOpenConns  int
 	DBMaxIdleConns  int
 	DBConnMaxLifetime int
@@ -143,7 +144,8 @@ func LoadConfig() *Config {
 		DBUser:          getEnv("DB_USER", "postgres"),
 		DBPassword:      getEnv("DB_PASSWORD", ""),
 		DBName:          getEnv("DB_NAME", "zendgo2"),
-		DBSSLMode:       getEnv("DB_SSL_MODE", "disable"),
+		DBSSLMode:       getEnv("DB_SSLMODE", getEnv("DB_SSL_MODE", "disable")),
+		DBSSLRootCert:   getEnv("DB_SSLROOTCERT", ""),
 		DBMaxOpenConns:  maxOpenConns,
 		DBMaxIdleConns:  maxIdleConns,
 		DBConnMaxLifetime: connMaxLifetime,

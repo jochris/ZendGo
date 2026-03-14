@@ -17,13 +17,18 @@ var DB *gorm.DB
 
 func InitDB(cfg *config.Config) error {
 	dsn := fmt.Sprintf(
-		"host=%s port=%s user=%s password=%s dbname=%s sslmode=disable TimeZone=UTC",
+		"host=%s port=%s user=%s password=%s dbname=%s sslmode=%s TimeZone=UTC",
 		cfg.DBHost,
 		cfg.DBPort,
 		cfg.DBUser,
 		cfg.DBPassword,
 		cfg.DBName,
+		cfg.DBSSLMode,
 	)
+
+	if cfg.DBSSLRootCert != "" {
+		dsn += fmt.Sprintf(" sslrootcert=%s", cfg.DBSSLRootCert)
+	}
 
 	var err error
 	DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{
@@ -36,11 +41,16 @@ func InitDB(cfg *config.Config) error {
 
 	
 	err = DB.AutoMigrate(
-		
+		&models.Session{},
 		&models.APIKey{},
 		&models.RateLimit{},
+		&models.MessageLog{},
+		&models.Webhook{},
+		&models.WebhookEvent{},
 		&models.AuditLog{},
-		
+		&models.MessageTemplate{},
+		&models.MessageQueue{},
+		&models.IPWhitelist{},
 	)
 
 	if err != nil {

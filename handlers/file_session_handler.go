@@ -39,6 +39,17 @@ func (h *FileSessionHandler) CreateSession(c *gin.Context) {
 	sessionID := generateSessionID(apiKey, req.PhoneNumber)
 
 	
+	_, err := h.whatsappService.CreateSession(apiKey, req.PhoneNumber, sessionID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"error":   "Failed to create database session",
+			"message": err.Error(),
+		})
+		return
+	}
+
+	
 	session, err := h.sessionStore.CreateSession(apiKey, sessionID, req.PhoneNumber)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{

@@ -45,7 +45,7 @@ func (h *SessionHandler) CreateSession(c *gin.Context) {
 		return
 	}
 
-	session, err := h.whatsappService.CreateSession(apiKey, req.PhoneNumber)
+	session, err := h.whatsappService.CreateSession(apiKey, req.PhoneNumber, "")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"success": false,

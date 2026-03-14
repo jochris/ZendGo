@@ -7,7 +7,7 @@ import (
 
 type Session struct {
 	ID           int64     `json:"id" gorm:"primaryKey"`
-	APIKey       string    `json:"api_key" gorm:"uniqueIndex;not null"`
+	APIKey       string    `json:"api_key" gorm:"index;not null"`
 	PhoneNumber  string    `json:"phone_number" gorm:"not null"`
 	SessionID    string    `json:"session_id" gorm:"uniqueIndex"`
 	Status       string    `json:"status" gorm:"default:'pending'"` 

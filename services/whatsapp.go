@@ -64,7 +64,7 @@ func NewWhatsAppService(db *gorm.DB, cache *cache.MemoryCache) *WhatsAppService 
 }
 
 
-func (s *WhatsAppService) CreateSession(apiKey, phoneNumber string) (*models.Session, error) {
+func (s *WhatsAppService) CreateSession(apiKey, phoneNumber, sessionID string) (*models.Session, error) {
 	
 	phoneNumber = strings.TrimPrefix(phoneNumber, "+")
 	phoneNumber = strings.ReplaceAll(phoneNumber, "(", "")
@@ -76,7 +76,9 @@ func (s *WhatsAppService) CreateSession(apiKey, phoneNumber string) (*models.Ses
 		return nil, fmt.Errorf("invalid phone number format")
 	}
 
-	sessionID := fmt.Sprintf("%s_%d", phoneNumber, time.Now().Unix())
+	if sessionID == "" {
+		sessionID = fmt.Sprintf("%s_%d", phoneNumber, time.Now().Unix())
+	}
 
 	session := &models.Session{
 		APIKey:      apiKey,
