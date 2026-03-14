@@ -27,50 +27,60 @@ var (
 )
 
 func main() {
-	// Load configuration
+	
 	cfg := config.LoadConfig()
 
-	// Initialize structured logging
+	
 	logger.Init(cfg.LogLevel, cfg.LogFormat)
 	log := logger.GetLogger("main")
 
 	log.Info().Str("version", version).Str("environment", cfg.Environment).Msg("Starting ZendGo WhatsApp Gateway")
 
-	// Set Gin mode based on config
+	
 	gin.SetMode(cfg.GinMode)
 
-	// Initialize database
+	
 	if err := database.InitDB(cfg); err != nil {
 		log.Fatal().Err(err).Msg("Failed to initialize database")
 	}
 	db := database.GetDB()
 
-	// Initialize cache
+	
 	memCache := cache.NewMemoryCache()
 	log.Info().Int("initial_capacity", memCache.Count()).Msg("Memory cache initialized")
 
-	// Initialize WhatsApp service
+	
 	whatsappService := services.NewWhatsAppService(db, memCache)
 
-	// Initialize handlers
+	
+	webhookService := services.NewWebhookService(db)
+	auditService := services.NewAuditService(db)
+	queueService := services.NewMessageQueueService(db, 5, whatsappService) 
+
+	
 	apiKeyHandler := handlers.NewAPIKeyHandler(db)
 	sessionHandler := handlers.NewSessionHandler(db, whatsappService)
 	messageHandler := handlers.NewMessageHandler(db, whatsappService)
 	buttonHandler := handlers.NewButtonHandler(db, whatsappService)
 	healthHandler := handlers.NewHealthHandler(db)
 	metricsHandler := handlers.NewMetricsHandler(db)
+	webhookHandler := handlers.NewWebhookHandler(db, webhookService)
+	auditHandler := handlers.NewAuditHandler(auditService)
+	templateHandler := handlers.NewMessageTemplateHandler(db)
 
-	// Create Gin router
+	
 	r := gin.New()
 	r.Use(gin.Recovery())
 	r.Use(middleware.LoggerMiddleware())
 	r.Use(middleware.CORSMiddleware())
+	r.Use(middleware.SecurityHeadersMiddleware())
+	r.Use(middleware.RequestIDMiddleware())
 	r.LoadHTMLGlob("templates/*")
 
-	// Setup routes
-	setupRoutes(r, cfg, db, healthHandler, metricsHandler, apiKeyHandler, sessionHandler, messageHandler, buttonHandler)
+	
+	setupRoutes(r, cfg, db, healthHandler, metricsHandler, apiKeyHandler, sessionHandler, messageHandler, buttonHandler, webhookHandler, auditHandler, templateHandler)
 
-	// Create HTTP server
+	
 	addr := ":" + cfg.Port
 	server := &http.Server{
 		Addr:         addr,
@@ -80,7 +90,7 @@ func main() {
 		IdleTimeout:  120 * time.Second,
 	}
 
-	// Start server in goroutine
+	
 	go func() {
 		log.Info().
 			Str("address", addr).
@@ -109,19 +119,19 @@ func main() {
 		}
 	}()
 
-	// Start metrics server if enabled
+	
 	if cfg.EnableMetrics {
 		go startMetricsServer(cfg.MetricsPort, metricsHandler, log)
 	}
 
-	// Wait for interrupt signal
+	
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
 	<-quit
 
 	log.Info().Msg("Shutdown signal received")
 
-	// Graceful shutdown with timeout
+	
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -131,9 +141,17 @@ func main() {
 		log.Error().Err(err).Msg("Server forced to shutdown")
 	}
 
-	// Disconnect WhatsApp clients
+	
 	log.Info().Msg("Disconnecting WhatsApp clients...")
 	whatsappService.DisconnectAll()
+
+	
+	log.Info().Msg("Shutting down webhook service...")
+	webhookService.Shutdown()
+
+	
+	log.Info().Msg("Shutting down queue service...")
+	queueService.Shutdown()
 
 	log.Info().Msg("ZendGo WhatsApp Gateway stopped")
 }
@@ -148,8 +166,11 @@ func setupRoutes(
 	sessionHandler *handlers.SessionHandler,
 	messageHandler *handlers.MessageHandler,
 	buttonHandler *handlers.ButtonHandler,
+	webhookHandler *handlers.WebhookHandler,
+	auditHandler *handlers.AuditHandler,
+	templateHandler *handlers.MessageTemplateHandler,
 ) {
-	// Static routes (no auth required)
+	
 	r.GET("/", func(c *gin.Context) {
 		c.HTML(200, "index.html", gin.H{
 			"title":   "ZendGo - Enterprise WhatsApp Gateway",
@@ -157,17 +178,17 @@ func setupRoutes(
 		})
 	})
 
-	// Health endpoints
+	
 	r.GET("/health", healthHandler.Health)
 	r.GET("/ready", healthHandler.Ready)
 	r.GET("/live", healthHandler.Live)
 	r.GET("/stats", healthHandler.Stats)
 
-	// Metrics endpoints
+	
 	r.GET("/metrics", metricsHandler.Metrics)
 	r.GET("/metrics/json", metricsHandler.MetricsJSON)
 
-	// API documentation
+	
 	r.GET("/docs", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"success":     true,
@@ -225,10 +246,10 @@ func setupRoutes(
 		})
 	})
 
-	// API routes
+	
 	api := r.Group("/api")
 	{
-		// API Key routes (no auth required for creation)
+		
 		keys := api.Group("/keys")
 		{
 			keys.POST("", apiKeyHandler.CreateAPIKey)
@@ -239,12 +260,12 @@ func setupRoutes(
 			keys.DELETE("/:key/permanent", apiKeyHandler.DeleteAPIKey)
 		}
 
-		// Protected routes
+		
 		protected := api.Group("")
 		protected.Use(middleware.AuthMiddleware(db))
 		protected.Use(middleware.RateLimitMiddleware(db))
 		{
-			// Session routes
+			
 			sessions := protected.Group("/sessions")
 			{
 				sessions.POST("", sessionHandler.CreateSession)
@@ -256,7 +277,7 @@ func setupRoutes(
 				sessions.DELETE("/:session_id", sessionHandler.DeleteSession)
 			}
 
-			// Message routes
+			
 			messages := protected.Group("/messages")
 			{
 				messages.POST("/text", messageHandler.SendTextMessage)
@@ -272,6 +293,33 @@ func setupRoutes(
 				messages.POST("/cta-button", buttonHandler.SendCTAButtonMessage)
 				messages.POST("/list", buttonHandler.SendListMessage)
 			}
+
+			
+			webhooks := protected.Group("/webhooks")
+			{
+				webhooks.POST("", webhookHandler.CreateWebhook)
+				webhooks.GET("", webhookHandler.ListWebhooks)
+				webhooks.GET("/events", webhookHandler.GetWebhookEvents)
+				webhooks.DELETE("/:id", webhookHandler.DeleteWebhook)
+			}
+
+			
+			audit := protected.Group("/audit")
+			{
+				audit.GET("/logs", auditHandler.GetAuditLogs)
+				audit.GET("/summary", auditHandler.GetAuditSummary)
+			}
+
+			
+			templates := protected.Group("/templates")
+			{
+				templates.POST("", templateHandler.CreateTemplate)
+				templates.GET("", templateHandler.ListTemplates)
+				templates.GET("/:id", templateHandler.GetTemplate)
+				templates.PUT("/:id", templateHandler.UpdateTemplate)
+				templates.DELETE("/:id", templateHandler.DeleteTemplate)
+				templates.POST("/:id/render", templateHandler.RenderTemplate)
+			}
 		}
 	}
 }
@@ -279,7 +327,7 @@ func setupRoutes(
 func startMetricsServer(port string, metricsHandler *handlers.MetricsHandler, log zerolog.Logger) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/metrics", func(w http.ResponseWriter, r *http.Request) {
-		// Create a fake gin context for the metrics handler
+		
 		c, _ := gin.CreateTestContext(w)
 		c.Request = r
 		metricsHandler.Metrics(c)

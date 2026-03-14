@@ -13,24 +13,24 @@ import (
 	"gorm.io/gorm"
 )
 
-// MetricsHandler handles Prometheus-compatible metrics endpoint
+
 type MetricsHandler struct {
 	db *gorm.DB
 }
 
-// NewMetricsHandler creates a new MetricsHandler
+
 func NewMetricsHandler(db *gorm.DB) *MetricsHandler {
 	return &MetricsHandler{db: db}
 }
 
-// Metrics returns Prometheus-format metrics
+
 func (h *MetricsHandler) Metrics(c *gin.Context) {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
 	
 	var metrics strings.Builder
 	
-	// Help headers
+	
 	metrics.WriteString("# HELP zendgo_uptime_seconds Service uptime in seconds\n")
 	metrics.WriteString("# TYPE zendgo_uptime_seconds counter\n")
 	metrics.WriteString(fmt.Sprintf("zendgo_uptime_seconds %.2f\n", time.Since(startTime).Seconds()))
@@ -40,7 +40,7 @@ func (h *MetricsHandler) Metrics(c *gin.Context) {
 	metrics.WriteString(fmt.Sprintf("zendgo_info{version=\"1.0.0\",environment=\"%s\",go_version=\"%s\"} 1\n", 
 		config.AppConfig.Environment, runtime.Version()))
 	
-	// Memory metrics
+	
 	metrics.WriteString("# HELP zendgo_memory_alloc_bytes Current memory allocated (bytes)\n")
 	metrics.WriteString("# TYPE zendgo_memory_alloc_bytes gauge\n")
 	metrics.WriteString(fmt.Sprintf("zendgo_memory_alloc_bytes %d\n", m.Alloc))
@@ -69,12 +69,12 @@ func (h *MetricsHandler) Metrics(c *gin.Context) {
 	metrics.WriteString("# TYPE zendgo_gc_num counter\n")
 	metrics.WriteString(fmt.Sprintf("zendgo_gc_num %d\n", m.NumGC))
 	
-	// CPU metrics
+	
 	metrics.WriteString("# HELP zendgo_num_cpu Number of CPU cores\n")
 	metrics.WriteString("# TYPE zendgo_num_cpu gauge\n")
 	metrics.WriteString(fmt.Sprintf("zendgo_num_cpu %d\n", runtime.NumCPU()))
 	
-	// Database metrics
+	
 	if h.db != nil {
 		sqlDB, err := h.db.DB()
 		if err == nil {
@@ -102,7 +102,7 @@ func (h *MetricsHandler) Metrics(c *gin.Context) {
 	c.String(http.StatusOK, metrics.String())
 }
 
-// MetricsJSON returns metrics in JSON format
+
 func (h *MetricsHandler) MetricsJSON(c *gin.Context) {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
@@ -136,7 +136,7 @@ func (h *MetricsHandler) MetricsJSON(c *gin.Context) {
 		},
 	}
 	
-	// Add database metrics if available
+	
 	if h.db != nil {
 		sqlDB, err := h.db.DB()
 		if err == nil {

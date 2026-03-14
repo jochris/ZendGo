@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -728,7 +729,7 @@ func (s *WhatsAppService) SendListMessage(sessionID, recipient, title, footer, b
 	return resp.ID, nil
 }
 
-// DisconnectAll disconnects all active WhatsApp clients
+
 func (s *WhatsAppService) DisconnectAll() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -740,4 +741,63 @@ func (s *WhatsAppService) DisconnectAll() {
 		}
 		delete(s.clients, sessionID)
 	}
+}
+
+
+func (s *WhatsAppService) ProcessMessage(queue *models.MessageQueue) error {
+	
+	var payload map[string]interface{}
+	if err := json.Unmarshal([]byte(queue.Payload), &payload); err != nil {
+		return err
+	}
+
+	
+	var messageID string
+	var err error
+
+	switch queue.MessageType {
+	case "text":
+		message, _ := payload["message"].(string)
+		messageID, err = s.SendTextMessage(queue.SessionID, queue.Recipient, message)
+	case "image":
+		imageURL, _ := payload["image_url"].(string)
+		caption, _ := payload["caption"].(string)
+		messageID, err = s.SendImageMessage(queue.SessionID, queue.Recipient, imageURL, caption)
+	case "video":
+		videoURL, _ := payload["video_url"].(string)
+		caption, _ := payload["caption"].(string)
+		messageID, err = s.SendVideoMessage(queue.SessionID, queue.Recipient, videoURL, caption)
+	case "document":
+		docURL, _ := payload["document_url"].(string)
+		caption, _ := payload["caption"].(string)
+		fileName, _ := payload["file_name"].(string)
+		messageID, err = s.SendDocumentMessage(queue.SessionID, queue.Recipient, docURL, caption, fileName)
+	case "audio":
+		audioURL, _ := payload["audio_url"].(string)
+		caption, _ := payload["caption"].(string)
+		messageID, err = s.SendAudioMessage(queue.SessionID, queue.Recipient, audioURL, caption)
+	case "location":
+		latitude, _ := payload["latitude"].(float64)
+		longitude, _ := payload["longitude"].(float64)
+		name, _ := payload["name"].(string)
+		address, _ := payload["address"].(string)
+		messageID, err = s.SendLocationMessage(queue.SessionID, queue.Recipient, latitude, longitude, name, address)
+	case "contact":
+		displayName, _ := payload["display_name"].(string)
+		vcard, _ := payload["vcard"].(string)
+		messageID, err = s.SendContactMessage(queue.SessionID, queue.Recipient, displayName, vcard)
+	default:
+		return fmt.Errorf("unsupported message type: %s", queue.MessageType)
+	}
+
+	if err != nil {
+		return err
+	}
+
+	
+	if messageID != "" {
+		s.db.Model(&models.MessageQueue{}).Where("id = ?", queue.ID).Update("message_id", messageID)
+	}
+
+	return nil
 }

@@ -305,7 +305,7 @@ func (h *MessageHandler) SendLocationMessage(c *gin.Context) {
 
 	messageID, err := h.whatsappService.SendLocationMessage(req.SessionID, req.Recipient, req.Latitude, req.Longitude, req.Name, req.Address)
 	if err != nil {
-		// Fixed: use fmt.Sprintf instead of string(rune())
+		
 		content := fmt.Sprintf("%.6f,%.6f", req.Latitude, req.Longitude)
 		h.logMessage(apiKey, req.SessionID, req.Recipient, "location", content, "failed", err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{
@@ -316,7 +316,7 @@ func (h *MessageHandler) SendLocationMessage(c *gin.Context) {
 		return
 	}
 
-	// Fixed: use fmt.Sprintf instead of string(rune())
+	
 	content := fmt.Sprintf("%.6f,%.6f", req.Latitude, req.Longitude)
 	h.logMessage(apiKey, req.SessionID, req.Recipient, "location", content, "sent", "")
 

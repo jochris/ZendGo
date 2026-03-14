@@ -69,3 +69,88 @@ type MessageLog struct {
 func (MessageLog) TableName() string {
 	return "message_logs"
 }
+
+
+type Webhook struct {
+	ID            int64      `json:"id" gorm:"primaryKey"`
+	APIKey        string     `json:"api_key" gorm:"index;not null"`
+	URL           string     `json:"url" gorm:"not null"`
+	Events        string     `json:"events" gorm:"type:text"` 
+	Secret        string     `json:"-" gorm:"not null"`       
+	IsActive      bool       `json:"is_active" gorm:"default:true"`
+	RetryCount    int        `json:"retry_count" gorm:"default:3"`
+	Timeout       int        `json:"timeout" gorm:"default:30"` 
+	LastTriggered *time.Time `json:"last_triggered,omitempty"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+}
+
+
+type WebhookEvent struct {
+	ID          int64      `json:"id" gorm:"primaryKey"`
+	WebhookID   int64      `json:"webhook_id" gorm:"index;not null"`
+	EventType   string     `json:"event_type" gorm:"not null"`
+	Payload     string     `json:"payload" gorm:"type:text"` 
+	Status      string     `json:"status" gorm:"default:'pending'"`
+	Attempts    int        `json:"attempts" gorm:"default:0"`
+	LastError   string     `json:"last_error,omitempty"`
+	NextRetryAt *time.Time `json:"next_retry_at,omitempty"`
+	CreatedAt   time.Time  `json:"created_at"`
+	SentAt      *time.Time `json:"sent_at,omitempty"`
+}
+
+
+type AuditLog struct {
+	ID           int64     `json:"id" gorm:"primaryKey"`
+	APIKey       string    `json:"api_key" gorm:"index;not null"`
+	Action       string    `json:"action" gorm:"not null"`
+	Resource     string    `json:"resource" gorm:"not null"`
+	ResourceID   string    `json:"resource_id,omitempty"`
+	IPAddress    string    `json:"ip_address" gorm:"not null"`
+	UserAgent    string    `json:"user_agent" gorm:"type:text"`
+	StatusCode   int       `json:"status_code"`
+	RequestBody  string    `json:"request_body,omitempty" gorm:"type:text"`
+	ResponseBody string    `json:"response_body,omitempty" gorm:"type:text"`
+	CreatedAt    time.Time `json:"created_at" gorm:"index"`
+}
+
+
+type MessageTemplate struct {
+	ID        int64     `json:"id" gorm:"primaryKey"`
+	APIKey    string    `json:"api_key" gorm:"index;not null"`
+	Name      string    `json:"name" gorm:"not null"`
+	Category  string    `json:"category" gorm:"default:'TRANSACTIONAL'"`
+	Content   string    `json:"content" gorm:"type:text;not null"`
+	Variables string    `json:"variables" gorm:"type:text"` 
+	Language  string    `json:"language" gorm:"default:'en'"`
+	Status    string    `json:"status" gorm:"default:'active'"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+
+type MessageQueue struct {
+	ID          int64      `json:"id" gorm:"primaryKey"`
+	APIKey      string     `json:"api_key" gorm:"index;not null"`
+	SessionID   string     `json:"session_id" gorm:"index;not null"`
+	Recipient   string     `json:"recipient" gorm:"not null"`
+	MessageType string     `json:"message_type" gorm:"not null"`
+	Payload     string     `json:"payload" gorm:"type:text;not null"`
+	Priority    int        `json:"priority" gorm:"default:3"` 
+	Status      string     `json:"status" gorm:"default:'pending'"`
+	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
+	MaxRetries  int        `json:"max_retries" gorm:"default:3"`
+	RetryCount  int        `json:"retry_count" gorm:"default:0"`
+	LastError   string     `json:"last_error,omitempty"`
+	ProcessedAt *time.Time `json:"processed_at,omitempty"`
+	CreatedAt   time.Time  `json:"created_at" gorm:"index"`
+}
+
+
+type IPWhitelist struct {
+	ID        int64     `json:"id" gorm:"primaryKey"`
+	APIKey    string    `json:"api_key" gorm:"index;not null"`
+	IPAddress string    `json:"ip_address" gorm:"not null"`
+	Type      string    `json:"type" gorm:"default:'whitelist'"`
+	CreatedAt time.Time `json:"created_at"`
+}

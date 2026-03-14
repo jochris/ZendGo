@@ -40,6 +40,12 @@ func InitDB(cfg *config.Config) error {
 		&models.APIKey{},
 		&models.RateLimit{},
 		&models.MessageLog{},
+		&models.Webhook{},
+		&models.WebhookEvent{},
+		&models.AuditLog{},
+		&models.MessageTemplate{},
+		&models.MessageQueue{},
+		&models.IPWhitelist{},
 	)
 
 	if err != nil {

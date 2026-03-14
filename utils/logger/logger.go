@@ -9,16 +9,16 @@ import (
 
 var Log zerolog.Logger
 
-// Init initializes the logger with the given configuration
+
 func Init(logLevel, logFormat string) {
-	// Set log level
+	
 	level, err := zerolog.ParseLevel(logLevel)
 	if err != nil {
 		level = zerolog.InfoLevel
 	}
 	zerolog.SetGlobalLevel(level)
 
-	// Set log format
+	
 	if logFormat == "console" {
 		Log = zerolog.New(zerolog.ConsoleWriter{
 			Out:        os.Stdout,
@@ -29,12 +29,12 @@ func Init(logLevel, logFormat string) {
 	}
 }
 
-// GetLogger returns a logger with the given context
+
 func GetLogger(component string) zerolog.Logger {
 	return Log.With().Str("component", component).Logger()
 }
 
-// Info logs an info message
+
 func Info(msg string, fields map[string]interface{}) {
 	event := Log.Info()
 	for k, v := range fields {
@@ -43,7 +43,7 @@ func Info(msg string, fields map[string]interface{}) {
 	event.Msg(msg)
 }
 
-// Error logs an error message
+
 func Error(msg string, fields map[string]interface{}) {
 	event := Log.Error()
 	for k, v := range fields {
@@ -52,7 +52,7 @@ func Error(msg string, fields map[string]interface{}) {
 	event.Msg(msg)
 }
 
-// Warn logs a warning message
+
 func Warn(msg string, fields map[string]interface{}) {
 	event := Log.Warn()
 	for k, v := range fields {
@@ -61,7 +61,7 @@ func Warn(msg string, fields map[string]interface{}) {
 	event.Msg(msg)
 }
 
-// Debug logs a debug message
+
 func Debug(msg string, fields map[string]interface{}) {
 	event := Log.Debug()
 	for k, v := range fields {
@@ -70,7 +70,7 @@ func Debug(msg string, fields map[string]interface{}) {
 	event.Msg(msg)
 }
 
-// Fatal logs a fatal message and exits
+
 func Fatal(msg string, fields map[string]interface{}) {
 	event := Log.Fatal()
 	for k, v := range fields {
@@ -79,7 +79,7 @@ func Fatal(msg string, fields map[string]interface{}) {
 	event.Msg(msg)
 }
 
-// WithFields returns a new logger with the given fields
+
 func WithFields(fields map[string]interface{}) zerolog.Logger {
 	ctx := Log.With()
 	for k, v := range fields {

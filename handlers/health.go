@@ -12,17 +12,17 @@ import (
 	"gorm.io/gorm"
 )
 
-// HealthHandler handles health check endpoints
+
 type HealthHandler struct {
 	db *gorm.DB
 }
 
-// NewHealthHandler creates a new HealthHandler
+
 func NewHealthHandler(db *gorm.DB) *HealthHandler {
 	return &HealthHandler{db: db}
 }
 
-// HealthResponse represents the health check response
+
 type HealthResponse struct {
 	Status      string                 `json:"status"`
 	Timestamp   string                 `json:"timestamp"`
@@ -61,7 +61,7 @@ func init() {
 	startTime = time.Now()
 }
 
-// Health performs comprehensive health check
+
 func (h *HealthHandler) Health(c *gin.Context) {
 	detailed := c.Query("detailed") == "true"
 	
@@ -74,20 +74,20 @@ func (h *HealthHandler) Health(c *gin.Context) {
 		Uptime:      time.Since(startTime).String(),
 	}
 	
-	// Check database
+	
 	dbStatus := h.checkDatabase()
 	response.Checks.Database = dbStatus
 	if dbStatus.Status != "healthy" {
 		response.Status = "unhealthy"
 	}
 	
-	// Check cache (simple check)
+	
 	response.Checks.Cache = HealthCheckStatus{
 		Status:    "healthy",
 		Timestamp: time.Now().UTC().Format(time.RFC3339),
 	}
 	
-	// Add metrics if detailed
+	
 	if detailed {
 		response.Metrics = h.getMetrics()
 	}
@@ -100,7 +100,7 @@ func (h *HealthHandler) Health(c *gin.Context) {
 	c.JSON(statusCode, response)
 }
 
-// checkDatabase checks database connectivity
+
 func (h *HealthHandler) checkDatabase() HealthCheckStatus {
 	status := HealthCheckStatus{
 		Timestamp: time.Now().UTC().Format(time.RFC3339),
@@ -112,7 +112,7 @@ func (h *HealthHandler) checkDatabase() HealthCheckStatus {
 		return status
 	}
 	
-	// Try to ping database
+	
 	sqlDB, err := h.db.DB()
 	if err != nil {
 		status.Status = "unhealthy"
@@ -131,7 +131,7 @@ func (h *HealthHandler) checkDatabase() HealthCheckStatus {
 	return status
 }
 
-// getMetrics returns runtime metrics
+
 func (h *HealthHandler) getMetrics() *HealthMetrics {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
@@ -146,7 +146,7 @@ func (h *HealthHandler) getMetrics() *HealthMetrics {
 	}
 }
 
-// formatBytes formats bytes to human readable format
+
 func formatBytes(bytes uint64) string {
 	const (
 		KB = 1024
@@ -166,9 +166,9 @@ func formatBytes(bytes uint64) string {
 	}
 }
 
-// Ready checks if the service is ready to accept traffic
+
 func (h *HealthHandler) Ready(c *gin.Context) {
-	// Check if database is connected
+	
 	sqlDB, err := h.db.DB()
 	if err != nil {
 		c.JSON(http.StatusServiceUnavailable, gin.H{
@@ -191,7 +191,7 @@ func (h *HealthHandler) Ready(c *gin.Context) {
 	})
 }
 
-// Live checks if the service is alive (simple ping)
+
 func (h *HealthHandler) Live(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"status": "alive",
@@ -199,7 +199,7 @@ func (h *HealthHandler) Live(c *gin.Context) {
 	})
 }
 
-// Stats returns service statistics
+
 func (h *HealthHandler) Stats(c *gin.Context) {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)

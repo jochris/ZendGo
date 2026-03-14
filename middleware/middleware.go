@@ -123,7 +123,7 @@ func RateLimitMiddleware(db *gorm.DB) gin.HandlerFunc {
 			return
 		}
 
-		// Set rate limit headers (fixed: use strconv.Itoa instead of string(rune()))
+		
 		c.Header("X-RateLimit-Limit", fmt.Sprintf("%d", limit))
 		c.Header("X-RateLimit-Remaining", fmt.Sprintf("%d", limit - rateLimitRecord.Count))
 		c.Header("X-RateLimit-Reset", fmt.Sprintf("%d", rateLimitRecord.ResetAt.Unix()))
