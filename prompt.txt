@@ -1,0 +1,34 @@
+*Project: Whatsapp Gateway dengan Whatsmeow dan Pairing Code Bernama ZendGo*
+
+Buatlah sebuah website untuk Whatsapp Gateway yang menggunakan Whatsmeow dan metode koneksi pairing code. Sistem ini harus memiliki fitur:
+
+1. *Session Management*: mengelola sesi koneksi WhatsApp
+2. *Pairing*: memungkinkan pengguna melakukan pairing dengan kode
+- Client (Kamu) membuat sesi baru dan mendapatkan API key
+- Client melakukan pairing dengan kode yang diberikan oleh WhatsApp Web
+- Sesi diupdate menjadi "paired" setelah pairing berhasil
+- Pairing code dibuat dengan format nomor telepon tanpa + atau () atau -, hanya angka, dengan kode negara
+3. *Send Message*: mengirim pesan ke pengguna WhatsApp dengan format:
+- *Text Message*: pesan teks biasa
+- *Image*: gambar dari URL + Caption Custom
+- *Video*: video dari URL + Custom Caption
+- *Document*: dokumen dari URL + Caption Custom
+- *Audio*: audio dari URL + Caption Custom
+- *Location*: lokasi dengan latitude dan longitude
+- *Contact*: kontak dengan VCard
+- Dengan footer: "Powered by zendgo.web.id" (3 baris di bawah pesan utama)
+4. *API Key Management*: sistem API key untuk autentikasi pengguna
+5. *Rate Limiting*: membatasi jumlah pesan yang dapat dikirim per API key
+6. *Caching (non-Redis)*: caching data untuk meningkatkan performa (misal menggunakan in-memory caching)
+7. *Error Handling*: menampilkan error yang informatif dan dapat di-debug
+8. *Port*: 3000
+
+*Teknologi yang digunakan:*
+
+- Backend: Gin (Go)
+- Library: Whatsmeow
+- Database: PostgreSQL
+- Caching: in-memory caching (misal menggunakan `memory-cache`)
+
+Lengkapnya baca docs baileys di github
+
