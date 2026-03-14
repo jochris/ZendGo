@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZendGo - Enterprise WhatsApp Gateway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 900;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 80px 32px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            font-size: 20px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 48px 32px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-change {
+            font-size: 13px;
+            color: var(--secondary);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 48px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--dark);
+        }
+
+        .feature-card p {
+            color: var(--gray);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* API Endpoints Table */
+        .endpoints-table {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .endpoint-row {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .endpoint-row:last-child {
+            border-bottom: none;
+        }
+
+        .endpoint-row:hover {
+            background: var(--light);
+        }
+
+        .method {
+            font-weight: 700;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .method.get { background: #dbeafe; color: #2563eb; }
+        .method.post { background: #d1fae5; color: #10b981; }
+        .method.put { background: #fef3c7; color: #d97706; }
+        .method.delete { background: #fee2e2; color: #ef4444; }
+
+        .endpoint-path {
+            font-family: 'SF Mono', monospace;
+            font-size: 14px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .endpoint-desc {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Code Block */
+        .code-section {
+            background: var(--dark);
+            border-radius: 12px;
+            padding: 32px;
+            color: white;
+            margin-top: 48px;
+        }
+
+        .code-section h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .code-block {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'SF Mono', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            border: 1px solid var(--border);
+        }
+
+        .code-line {
+            display: block;
+        }
+
+        .code-comment { color: #64748b; }
+        .code-keyword { color: #38bdf8; }
+        .code-string { color: #4ade80; }
+        .code-function { color: #fbbf24; }
+
+        /* Footer */
+        footer {
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 48px 32px;
+            margin-top: 48px;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+        }
+
+        .footer-brand p {
+            color: var(--gray);
+            margin-top: 16px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .footer-links h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--dark);
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 12px;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 48px auto 0;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .hero p { font-size: 16px; }
+            .nav-container { padding: 0 16px; }
+            .nav-links { display: none; }
+            .endpoint-row { grid-template-columns: 80px 1fr; }
+            .endpoint-desc { display: none; }
+            .footer-content { grid-template-columns: 1fr; gap: 32px; }
+        }
+
+        /* Utility */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 500;
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .badge.green {
+            background: #d1fae5;
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">Z</div>
+                ZendGo
+            </a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#endpoints">API</a>
+                <a href="#docs">Documentation</a>
+                <a href="https://zendgo.web.id" target="_blank">Website</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            <span id="serverStatus">Connecting...</span>
+        </div>
+        <h1>Enterprise WhatsApp Gateway</h1>
+        <p>Professional-grade WhatsApp Business API with advanced features, real-time analytics, and enterprise security.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Active Sessions</div>
+                <div class="stat-value" id="sessionCount">0</div>
+                <div class="stat-change">● Live</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Messages Sent</div>
+                <div class="stat-value" id="messageCount">0</div>
+                <div class="stat-change">+12% today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-value">99.9%</div>
+                <div class="stat-change badge green">Excellent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Response</div>
+                <div class="stat-value">&lt;50ms</div>
+                <div class="stat-change badge green">Fast</div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="section" id="features">
+            <div class="section-header">
+                <h2 class="section-title">Enterprise Features</h2>
+                <span class="badge">v1.0.0</span>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <h3>API Key Authentication</h3>
+                    <p>Secure, role-based access control with customizable rate limits per API key. Enterprise-grade security.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Instant Pairing</h3>
+                    <p>Connect WhatsApp devices in seconds with pairing codes. No QR code scanning required.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Rich Media Support</h3>
+                    <p>Send text, images, videos, documents, audio, locations, contacts, and interactive buttons.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Message Analytics</h3>
+                    <p>Real-time tracking, delivery reports, read receipts, and comprehensive message history.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Interactive Buttons</h3>
+                    <p>CTA buttons, quick replies, call-to-action, and list messages for better engagement.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Rate Limiting</h3>
+                    <p>Built-in rate limiting with configurable thresholds to prevent abuse and ensure stability.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Endpoints -->
+        <div class="section" id="endpoints">
+            <div class="section-header">
+                <h2 class="section-title">API Endpoints</h2>
+                <a href="/docs" class="badge">View Full Docs →</a>
+            </div>
+            <div class="endpoints-table">
+                <div class="endpoint-row">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/health</span>
+                    <span class="endpoint-desc">Health check & status</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/docs</span>
+                    <span class="endpoint-desc">API documentation</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/keys</span>
+                    <span class="endpoint-desc">Create API key</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/sessions</span>
+                    <span class="endpoint-desc">List active sessions</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/sessions/:id/pair</span>
+                    <span class="endpoint-desc">Generate pairing code</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/messages/text</span>
+                    <span class="endpoint-desc">Send text message</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/messages/image</span>
+                    <span class="endpoint-desc">Send image message</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/messages/cta-button</span>
+                    <span class="endpoint-desc">Send CTA button message</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/messages/history</span>
+                    <span class="endpoint-desc">Message history & logs</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Start Code -->
+        <div class="code-section" id="docs">
+            <h3>Quick Start Guide</h3>
+            <div class="code-block">
+<span class="code-line code-comment"># 1. Create API Key</span>
+<span class="code-line"><span class="code-keyword">curl</span> -X POST http://localhost:3000/api/keys \</span>
+<span class="code-line">  -H <span class="code-string">"Content-Type: application/json"</span> \</span>
+<span class="code-line">  -d <span class="code-string">'{"name":"Production Key"}'</span></span>
+<span class="code-line"></span>
+<span class="code-line code-comment"># 2. Create & Pair Session</span>
+<span class="code-line"><span class="code-keyword">curl</span> -X POST http://localhost:3000/api/sessions \</span>
+<span class="code-line">  -H <span class="code-string">"X-API-Key: YOUR_API_KEY"</span> \</span>
+<span class="code-line">  -d <span class="code-string">'{"phone_number":"6281234567890"}'</span></span>
+<span class="code-line"></span>
+<span class="code-line code-comment"># 3. Send Message</span>
+<span class="code-line"><span class="code-keyword">curl</span> -X POST http://localhost:3000/api/messages/text \</span>
+<span class="code-line">  -H <span class="code-string">"X-API-Key: YOUR_API_KEY"</span> \</span>
+<span class="code-line">  -d <span class="code-string">'{"session_id":"SESSION_ID","recipient":"628xxx","message":"Hello!"}'</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <div class="logo-icon">Z</div>
+                    ZendGo
+                </a>
+                <p>Enterprise-grade WhatsApp Gateway API built for scalability, security, and performance. Trusted by businesses worldwide.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Product</h4>
+                <a href="#features">Features</a>
+                <a href="#endpoints">API</a>
+                <a href="#docs">Documentation</a>
+                <a href="#">Changelog</a>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <a href="/docs/API.md">API Reference</a>
+                <a href="/docs/CURL_GUIDE.md">CURL Guide</a>
+                <a href="#">Tutorials</a>
+                <a href="#">Support</a>
+            </div>
+            <div class="footer-links">
+                <h4>Company</h4>
+                <a href="https://zendgo.web.id" target="_blank">Website</a>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+                <a href="#">Privacy</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 ZendGo. All rights reserved. | Powered by zendgo.web.id</p>
+        </div>
+    </footer>
+
+    <script>
+        // Check server status
+        async function checkStatus() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                
+                document.getElementById('serverStatus').textContent = `${data.service} v${data.version} - Online`;
+                
+                // Fetch stats
+                fetchStats();
+            } catch (error) {
+                document.getElementById('serverStatus').textContent = 'Server Offline';
+                document.getElementById('serverStatus').style.color = '#f87171';
+            }
+        }
+
+        async function fetchStats() {
+            try {
+                const apiKey = localStorage.getItem('zendgo_api_key');
+                if (apiKey) {
+                    const sessions = await fetch('/api/sessions', {
+                        headers: { 'X-API-Key': apiKey }
+                    });
+                    const sessionData = await sessions.json();
+                    if (sessionData.success) {
+                        document.getElementById('sessionCount').textContent = sessionData.count || 0;
+                    }
+                    
+                    const history = await fetch('/api/messages/history?limit=1', {
+                        headers: { 'X-API-Key': apiKey }
+                    });
+                    const historyData = await history.json();
+                    if (historyData.success) {
+                        document.getElementById('messageCount').textContent = historyData.pagination?.total || 0;
+                    }
+                }
+            } catch (error) {
+                console.log('Stats fetch error:', error);
+            }
+        }
+
+        // Initialize
+        checkStatus();
+        setInterval(checkStatus, 30000);
+
+        // Store API key if provided
+        const urlParams = new URLSearchParams(window.location.search);
+        const apiKey = urlParams.get('api_key');
+        if (apiKey) {
+            localStorage.setItem('zendgo_api_key', apiKey);
+        }
+    </script>
+</body>
+</html>

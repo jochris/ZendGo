@@ -1,108 +1,141 @@
-# ZendGo WhatsApp Gateway - Curl Examples
+# 📡 cURL Examples
 
-Kumpulan contoh curl command untuk semua endpoint API ZendGo.
+Contoh lengkap menggunakan cURL untuk berinteraksi dengan ZendGo API.
+
+**Last Updated**: March 14, 2026  
+**Version**: 1.0.0
+
+---
+
+## 📋 Table of Contents
+
+1. [Setup](#setup)
+2. [API Key Management](#api-key-management)
+3. [Session Management](#session-management)
+4. [Send Messages](#send-messages)
+5. [Message History](#message-history)
+6. [Error Handling](#error-handling)
+
+---
 
 ## Setup
 
-Ganti `YOUR_API_KEY` dengan API key Anda yang sebenarnya.
+### Set Environment Variables
 
 ```bash
-export API_KEY="zendgo_your_actual_api_key_here"
+# Base URL
+BASE_URL="http://localhost:3000"
+
+# API Key (replace with your key)
+API_KEY="zendgo_xxxxx..."
+```
+
+### Helper Function
+
+```bash
+# Create API key
+create_api_key() {
+  curl -X POST "$BASE_URL/api/keys" \
+    -H "Content-Type: application/json" \
+    -d "{\"name\":\"$1\",\"rate_limit\":${2:-100},\"rate_window\":${3:-3600}}"
+}
+
+# Send text message
+send_text() {
+  curl -X POST "$BASE_URL/api/messages/text" \
+    -H "X-API-Key: $API_KEY" \
+    -H "Content-Type: application/json" \
+    -d "{\"session_id\":\"$1\",\"recipient\":\"$2\",\"message\":\"$3\"}"
+}
 ```
 
 ---
 
 ## API Key Management
 
-### 1. Create API Key
+### Create API Key
 
 ```bash
 curl -X POST http://localhost:3000/api/keys \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Production Key",
-    "user_id": "user123",
+    "user_id": "user_123",
     "rate_limit": 1000,
     "rate_window": 3600
   }'
 ```
 
-**Response:**
+**Response**:
 ```json
 {
   "success": true,
   "data": {
-    "api_key": "zendgo_xxxxx...",
+    "api_key": "zendgo_cc49c7c58142a7d5841aea1173e8a6a3480a6742f112ea4b87130c2fb726ea07",
     "name": "Production Key",
-    "rate_limit": 1000,
     "is_active": true
-  },
-  "message": "API key created successfully"
+  }
 }
 ```
 
----
-
-### 2. List API Keys
+### List API Keys
 
 ```bash
-curl -X GET "http://localhost:3000/api/keys?user_id=user123"
+curl http://localhost:3000/api/keys
 ```
 
----
-
-### 3. Get API Key Details
+### List Keys by User
 
 ```bash
-curl -X GET http://localhost:3000/api/keys/zendgo_your_api_key
+curl "http://localhost:3000/api/keys?user_id=user_123"
 ```
 
----
-
-### 4. Update API Key
+### Get API Key Details
 
 ```bash
-curl -X PUT http://localhost:3000/api/keys/zendgo_your_api_key \
+curl http://localhost:3000/api/keys/zendgo_xxxxx...
+```
+
+### Update API Key
+
+```bash
+curl -X PUT http://localhost:3000/api/keys/zendgo_xxxxx... \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "Updated Key Name",
+    "name": "Updated Production Key",
     "rate_limit": 2000,
     "rate_window": 7200
   }'
 ```
 
----
-
-### 5. Revoke API Key
+### Revoke API Key
 
 ```bash
-curl -X DELETE http://localhost:3000/api/keys/zendgo_your_api_key
+curl -X DELETE http://localhost:3000/api/keys/zendgo_xxxxx...
 ```
 
----
-
-### 6. Delete API Key (Permanent)
+### Delete API Key Permanently
 
 ```bash
-curl -X DELETE http://localhost:3000/api/keys/zendgo_your_api_key/permanent
+curl -X DELETE http://localhost:3000/api/keys/zendgo_xxxxx.../permanent
 ```
 
 ---
 
 ## Session Management
 
-### 1. Create Session
+### Create Session
 
 ```bash
 curl -X POST http://localhost:3000/api/sessions \
-  -H "Content-Type: application/json" \
   -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "phone_number": "6281234567890"
   }'
 ```
 
-**Response:**
+**Response**:
 ```json
 {
   "success": true,
@@ -111,21 +144,39 @@ curl -X POST http://localhost:3000/api/sessions \
     "session_id": "6281234567890_1773456789",
     "phone_number": "6281234567890",
     "status": "pending"
-  },
-  "message": "Session created successfully. Use the session_id to generate pairing code."
+  }
 }
 ```
 
----
+### List Sessions
 
-### 2. Generate Pairing Code
+```bash
+curl http://localhost:3000/api/sessions \
+  -H "X-API-Key: $API_KEY"
+```
+
+### Get Session Details
+
+```bash
+curl http://localhost:3000/api/sessions/6281234567890_1773456789 \
+  -H "X-API-Key: $API_KEY"
+```
+
+### Get Session Status
+
+```bash
+curl http://localhost:3000/api/sessions/6281234567890_1773456789/status \
+  -H "X-API-Key: $API_KEY"
+```
+
+### Generate Pairing Code
 
 ```bash
 curl -X POST http://localhost:3000/api/sessions/6281234567890_1773456789/pair \
   -H "X-API-Key: $API_KEY"
 ```
 
-**Response:**
+**Response**:
 ```json
 {
   "success": true,
@@ -134,7 +185,6 @@ curl -X POST http://localhost:3000/api/sessions/6281234567890_1773456789/pair \
     "pairing_code": "ABCD-1234",
     "expires_in": 900
   },
-  "message": "Pairing code generated successfully",
   "instructions": [
     "Open WhatsApp Web on your phone",
     "Go to Settings > Linked Devices",
@@ -144,58 +194,14 @@ curl -X POST http://localhost:3000/api/sessions/6281234567890_1773456789/pair \
 }
 ```
 
----
-
-### 3. Get Session Details
-
-```bash
-curl -X GET http://localhost:3000/api/sessions/6281234567890_1773456789 \
-  -H "X-API-Key: $API_KEY"
-```
-
----
-
-### 4. Get Session Status
-
-```bash
-curl -X GET http://localhost:3000/api/sessions/6281234567890_1773456789/status \
-  -H "X-API-Key: $API_KEY"
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "session_id": "6281234567890_1773456789",
-    "is_connected": true,
-    "status": "connected",
-    "checked_at": "2026-03-14T03:15:00Z"
-  }
-}
-```
-
----
-
-### 5. List Sessions
-
-```bash
-curl -X GET http://localhost:3000/api/sessions \
-  -H "X-API-Key: $API_KEY"
-```
-
----
-
-### 6. Disconnect Session
+### Disconnect Session
 
 ```bash
 curl -X POST http://localhost:3000/api/sessions/6281234567890_1773456789/disconnect \
   -H "X-API-Key: $API_KEY"
 ```
 
----
-
-### 7. Delete Session
+### Delete Session
 
 ```bash
 curl -X DELETE http://localhost:3000/api/sessions/6281234567890_1773456789 \
@@ -206,12 +212,12 @@ curl -X DELETE http://localhost:3000/api/sessions/6281234567890_1773456789 \
 
 ## Send Messages
 
-### 1. Send Text Message
+### Send Text Message
 
 ```bash
 curl -X POST http://localhost:3000/api/messages/text \
-  -H "Content-Type: application/json" \
   -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "session_id": "6281234567890_1773456789",
     "recipient": "6289876543210",
@@ -219,115 +225,172 @@ curl -X POST http://localhost:3000/api/messages/text \
   }'
 ```
 
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "message_id": "3EB0XXXXXXXXXXXX",
-    "recipient": "6289876543210",
-    "type": "text"
-  },
-  "message": "Message sent successfully"
-}
-```
-
----
-
-### 2. Send Image Message
+### Send Image Message
 
 ```bash
 curl -X POST http://localhost:3000/api/messages/image \
-  -H "Content-Type: application/json" \
   -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "session_id": "6281234567890_1773456789",
     "recipient": "6289876543210",
     "image_url": "https://example.com/image.jpg",
-    "caption": "Check this image!"
+    "caption": "Check out this product!"
   }'
 ```
 
----
-
-### 3. Send Video Message
+### Send Video Message
 
 ```bash
 curl -X POST http://localhost:3000/api/messages/video \
-  -H "Content-Type: application/json" \
   -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "session_id": "6281234567890_1773456789",
     "recipient": "6289876543210",
     "video_url": "https://example.com/video.mp4",
-    "caption": "Watch this video!"
+    "caption": "Watch this tutorial!"
   }'
 ```
 
----
-
-### 4. Send Document Message
+### Send Document Message
 
 ```bash
 curl -X POST http://localhost:3000/api/messages/document \
-  -H "Content-Type: application/json" \
   -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "session_id": "6281234567890_1773456789",
     "recipient": "6289876543210",
-    "document_url": "https://example.com/document.pdf",
-    "caption": "Here is the document",
-    "file_name": "document.pdf"
+    "document_url": "https://example.com/invoice.pdf",
+    "caption": "Your invoice for March 2026",
+    "file_name": "Invoice_March2026.pdf"
   }'
 ```
 
----
-
-### 5. Send Audio Message
+### Send Audio Message
 
 ```bash
 curl -X POST http://localhost:3000/api/messages/audio \
-  -H "Content-Type: application/json" \
   -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "session_id": "6281234567890_1773456789",
     "recipient": "6289876543210",
     "audio_url": "https://example.com/audio.mp3",
-    "caption": "Listen to this!"
+    "caption": "Listen to this podcast!"
   }'
 ```
 
----
-
-### 6. Send Location Message
+### Send Location Message
 
 ```bash
 curl -X POST http://localhost:3000/api/messages/location \
-  -H "Content-Type: application/json" \
   -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "session_id": "6281234567890_1773456789",
     "recipient": "6289876543210",
     "latitude": -6.2088,
     "longitude": 106.8456,
-    "name": "Jakarta",
-    "address": "Jakarta, Indonesia"
+    "name": "Jakarta Office",
+    "address": "Jl. Sudirman No. 123, Jakarta"
   }'
 ```
 
----
-
-### 7. Send Contact Message
+### Send Contact Message
 
 ```bash
 curl -X POST http://localhost:3000/api/messages/contact \
-  -H "Content-Type: application/json" \
   -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "session_id": "6281234567890_1773456789",
     "recipient": "6289876543210",
     "display_name": "John Doe",
-    "vcard": "BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nTEL;TYPE=CELL:+6281234567890\nEND:VCARD"
+    "vcard": "BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nTEL;TYPE=CELL:+6281234567890\nEMAIL:john@example.com\nEND:VCARD"
+  }'
+```
+
+### Send CTA Button Message
+
+```bash
+curl -X POST http://localhost:3000/api/messages/cta-button \
+  -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "6281234567890_1773456789",
+    "recipient": "6289876543210",
+    "message": "How can we help you?",
+    "footer": "Customer Service",
+    "title": "Support Menu",
+    "buttons": [
+      {
+        "id": "btn_1",
+        "text": "Visit Website",
+        "type": "cta_url",
+        "url": "https://zendgo.web.id"
+      },
+      {
+        "id": "btn_2",
+        "text": "Call Us",
+        "type": "call",
+        "phone": "+6281234567890"
+      },
+      {
+        "id": "btn_3",
+        "text": "Copy Code",
+        "type": "copy_code",
+        "payload": "PROMO2026"
+      }
+    ]
+  }'
+```
+
+### Send List Message
+
+```bash
+curl -X POST http://localhost:3000/api/messages/list \
+  -H "X-API-Key: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "6281234567890_1773456789",
+    "recipient": "6289876543210",
+    "title": "Restaurant Menu",
+    "footer": "Enjoy your meal!",
+    "button_text": "View Menu",
+    "sections": [
+      {
+        "title": "Main Courses",
+        "rows": [
+          {
+            "id": "nasi_goreng",
+            "title": "Nasi Goreng",
+            "description": "Fried rice with egg"
+          },
+          {
+            "id": "mie_goreng",
+            "title": "Mie Goreng",
+            "description": "Fried noodles"
+          }
+        ]
+      },
+      {
+        "title": "Drinks",
+        "rows": [
+          {
+            "id": "es_teh",
+            "title": "Ice Tea",
+            "description": "Sweet iced tea"
+          },
+          {
+            "id": "es_jeruk",
+            "title": "Ice Orange",
+            "description": "Fresh orange juice"
+          }
+        ]
+      }
+    ]
   }'
 ```
 
@@ -335,189 +398,178 @@ curl -X POST http://localhost:3000/api/messages/contact \
 
 ## Message History
 
-### 1. Get Message History (All Messages)
+### Get Message Logs
 
 ```bash
-curl -X GET "http://localhost:3000/api/messages/history?limit=20&offset=0" \
+curl "http://localhost:3000/api/messages/history" \
+  -H "X-API-Key: $API_KEY"
+```
+
+### Filter by Session
+
+```bash
+curl "http://localhost:3000/api/messages/history?session_id=6281234567890_1773456789" \
+  -H "X-API-Key: $API_KEY"
+```
+
+### Filter by Recipient
+
+```bash
+curl "http://localhost:3000/api/messages/history?recipient=6289876543210" \
+  -H "X-API-Key: $API_KEY"
+```
+
+### Filter by Message Type
+
+```bash
+curl "http://localhost:3000/api/messages/history?message_type=text" \
+  -H "X-API-Key: $API_KEY"
+```
+
+### Filter by Status
+
+```bash
+curl "http://localhost:3000/api/messages/history?status=sent" \
+  -H "X-API-Key: $API_KEY"
+```
+
+### With Pagination
+
+```bash
+curl "http://localhost:3000/api/messages/history?limit=20&offset=0" \
+  -H "X-API-Key: $API_KEY"
+```
+
+### Get Message Detail
+
+```bash
+curl "http://localhost:3000/api/messages/history/16" \
   -H "X-API-Key: $API_KEY"
 ```
 
 ---
 
-### 2. Get Message History (Filtered by Session)
+## Error Handling
+
+### Verbose Output
 
 ```bash
-curl -X GET "http://localhost:3000/api/messages/history?session_id=6281234567890_1773456789&limit=10" \
-  -H "X-API-Key: $API_KEY"
-```
-
----
-
-### 3. Get Message History (Filtered by Recipient)
-
-```bash
-curl -X GET "http://localhost:3000/api/messages/history?recipient=628987&message_type=text" \
-  -H "X-API-Key: $API_KEY"
-```
-
----
-
-### 4. Get Message History (Filtered by Status)
-
-```bash
-curl -X GET "http://localhost:3000/api/messages/history?status=sent&limit=10" \
-  -H "X-API-Key: $API_KEY"
-```
-
----
-
-### 5. Get Message Detail by ID
-
-```bash
-curl -X GET http://localhost:3000/api/messages/history/16 \
-  -H "X-API-Key: $API_KEY"
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "id": 16,
-    "api_key": "zendgo_xxxxx...",
-    "session_id": "6289526974458_1773459297",
-    "recipient": "62895416602000",
-    "message_type": "text",
-    "content": "Test message with history",
-    "message_id": "3EB0XXXXXXXXXXXX",
-    "status": "sent",
-    "footer": "Powered by zendgo.web.id",
-    "metadata": {
-      "character_count": 25,
-      "footer": "Powered by zendgo.web.id"
-    },
-    "retry_count": 0,
-    "created_at": "2026-03-14T03:51:06Z"
-  }
-}
-```
-
----
-
-### 6. Get Message History with Pagination
-
-```bash
-curl -X GET "http://localhost:3000/api/messages/history?limit=10&offset=20" \
-  -H "X-API-Key: $API_KEY"
-```
-
----
-
-## Utility Endpoints
-
-### Health Check
-
-```bash
-curl -X GET http://localhost:3000/health
-```
-
-**Response:**
-```json
-{
-  "status": "healthy",
-  "service": "ZendGo WhatsApp Gateway",
-  "version": "1.0.0"
-}
-```
-
----
-
-### API Documentation
-
-```bash
-curl -X GET http://localhost:3000/docs
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "service": "ZendGo WhatsApp Gateway",
-  "version": "1.0.0",
-  "documentation": {
-    "endpoints": {
-      "health": "GET /health",
-      "docs": "GET /docs",
-      "apiKeys": {...},
-      "sessions": {...},
-      "messages": {...},
-      "history": {...}
-    },
-    "authentication": "Include API key in X-API-Key header...",
-    "footer": "Powered by zendgo.web.id"
-  }
-}
-```
-
----
-
-## Complete Workflow Example
-
-```bash
-# 1. Create API Key
-API_KEY=$(curl -X POST http://localhost:3000/api/keys \
+curl -v -X POST http://localhost:3000/api/messages/text \
+  -H "X-API-Key: $API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"name":"Test Key"}' | jq -r '.data.api_key')
+  -d '{"session_id":"xxx","recipient":"xxx","message":"Hello"}'
+```
 
+### Show Headers
+
+```bash
+curl -i -X POST http://localhost:3000/api/messages/text \
+  -H "X-API-Key: $API_KEY" \
+  -d '{"session_id":"xxx","recipient":"xxx","message":"Hello"}'
+```
+
+### Save Response to File
+
+```bash
+curl -X POST http://localhost:3000/api/messages/text \
+  -H "X-API-Key: $API_KEY" \
+  -d '{"session_id":"xxx","recipient":"xxx","message":"Hello"}' \
+  -o response.json
+```
+
+### Pretty Print JSON
+
+```bash
+curl -s http://localhost:3000/api/sessions \
+  -H "X-API-Key: $API_KEY" | jq .
+```
+
+---
+
+## Complete Examples
+
+### Full Workflow Script
+
+```bash
+#!/bin/bash
+
+BASE_URL="http://localhost:3000"
+API_KEY="zendgo_xxxxx..."
+
+echo "=== ZendGo Complete Workflow ==="
+
+# 1. Create API Key
+echo -e "\n1. Creating API Key..."
+API_RESPONSE=$(curl -s -X POST "$BASE_URL/api/keys" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test Key","rate_limit":100}')
+echo $API_RESPONSE | jq .
+
+# Extract API key
+API_KEY=$(echo $API_RESPONSE | jq -r '.data.api_key')
 echo "API Key: $API_KEY"
 
 # 2. Create Session
-SESSION_ID=$(curl -X POST http://localhost:3000/api/sessions \
-  -H "Content-Type: application/json" \
+echo -e "\n2. Creating Session..."
+SESSION_RESPONSE=$(curl -s -X POST "$BASE_URL/api/sessions" \
   -H "X-API-Key: $API_KEY" \
-  -d '{"phone_number":"6281234567890"}' | jq -r '.data.session_id')
+  -H "Content-Type: application/json" \
+  -d '{"phone_number":"6281234567890"}')
+echo $SESSION_RESPONSE | jq .
 
+SESSION_ID=$(echo $SESSION_RESPONSE | jq -r '.data.session_id')
 echo "Session ID: $SESSION_ID"
 
 # 3. Generate Pairing Code
-curl -X POST http://localhost:3000/api/sessions/$SESSION_ID/pair \
-  -H "X-API-Key: $API_KEY"
+echo -e "\n3. Generating Pairing Code..."
+curl -s -X POST "$BASE_URL/api/sessions/$SESSION_ID/pair" \
+  -H "X-API-Key: $API_KEY" | jq .
 
-# 4. Wait for pairing, then send message
-curl -X POST http://localhost:3000/api/messages/text \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
-    "session_id": "'$SESSION_ID'",
-    "recipient": "6289876543210",
-    "message": "Hello from ZendGo!"
-  }'
+echo -e "\n=== Workflow Complete ==="
+echo "Next: Enter pairing code on WhatsApp"
+```
 
-# 5. Check message history
-curl -X GET "http://localhost:3000/api/messages/history?session_id=$SESSION_ID" \
-  -H "X-API-Key: $API_KEY"
+### Bulk Message Sender
+
+```bash
+#!/bin/bash
+
+API_KEY="zendgo_xxxxx..."
+SESSION_ID="6281234567890_1773456789"
+
+# Recipients list
+RECIPIENTS=(
+  "6289876543210"
+  "6289876543211"
+  "6289876543212"
+)
+
+MESSAGE="Hello from ZendGo bulk sender!"
+
+for recipient in "${RECIPIENTS[@]}"; do
+  echo "Sending to $recipient..."
+  
+  curl -s -X POST "http://localhost:3000/api/messages/text" \
+    -H "X-API-Key: $API_KEY" \
+    -H "Content-Type: application/json" \
+    -d "{
+      \"session_id\": \"$SESSION_ID\",
+      \"recipient\": \"$recipient\",
+      \"message\": \"$MESSAGE\"
+    }" | jq .
+  
+  # Rate limiting: wait 1 second between messages
+  sleep 1
+done
+
+echo "Bulk send complete!"
 ```
 
 ---
 
-## Notes
-
-1. **Phone Number Format**: Gunakan format internasional tanpa tanda +, -, (), atau spasi
-   - ✅ `6281234567890`
-   - ❌ `+6281234567890`
-   - ❌ `081234567890`
-
-2. **Footer Otomatis**: Semua pesan akan otomatis menambahkan footer:
-   ```
-   └─ Powered by zendgo.web.id
-   ```
-
-3. **Rate Limiting**: Default 100 requests per jam per API key
-
-4. **Session Persistence**: Session tetap tersimpan di database meskipun server restart
+**Last Updated**: March 14, 2026  
+**Version**: 1.0.0
 
 ---
 
-**Version:** 1.0.0  
-**Last Updated:** March 14, 2026  
-**Website:** zendgo.web.id
+*Powered by zendgo.web.id*
