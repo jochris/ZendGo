@@ -457,8 +457,26 @@ func (h *MessageHandler) GetMessageLogs(c *gin.Context) {
 
 
 func (h *MessageHandler) GetMessageDetail(c *gin.Context) {
-	c.JSON(http.StatusNotImplemented, gin.H{
-		"success": false,
-		"error":   "Message detail not available in local storage mode",
+	apiKey := c.GetString("api_key")
+	if apiKey == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"success": false, "error": "Unauthorized"})
+		return
+	}
+
+	messageID := c.Param("id")
+	if messageID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Message ID is required"})
+		return
+	}
+
+	message, err := h.fileStore.GetMessageByID(apiKey, messageID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "Message not found"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"data":    message,
 	})
 }

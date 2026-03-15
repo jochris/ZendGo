@@ -81,7 +81,7 @@ func main() {
 	apiKeyHandler := handlers.NewAPIKeyHandler(db)
 	sessionHandler := handlers.NewSessionHandler(db, whatsappService)
 	messageHandler := handlers.NewMessageHandler(db, whatsappService, sessionStore)
-	buttonHandler := handlers.NewButtonHandler(whatsappService)
+	buttonHandler := handlers.NewButtonHandler(whatsappService, sessionStore)
 	healthHandler := handlers.NewHealthHandler(db)
 	metricsHandler := handlers.NewMetricsHandler(db)
 	webhookHandler := handlers.NewWebhookHandler(db, webhookService)

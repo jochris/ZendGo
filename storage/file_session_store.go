@@ -417,6 +417,38 @@ func (s *FileSessionStore) GetAllMessages(apiKey string, limit, offset int) (*Me
 	}, nil
 }
 
+func (s *FileSessionStore) GetMessageByID(apiKey, messageID string) (*MessageData, error) {
+	s.flushBuffer()
+	
+	sessions, err := s.ListSessions(apiKey)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, session := range sessions {
+		filename := filepath.Join(s.getSessionDir(apiKey, session.SessionID), "messages.jsonl")
+		s.mu.RLock()
+		file, err := os.Open(filename)
+		if err == nil {
+			decoder := json.NewDecoder(file)
+			for decoder.More() {
+				var msg MessageData
+				if err := decoder.Decode(&msg); err == nil {
+					if msg.MessageID == messageID {
+						file.Close()
+						s.mu.RUnlock()
+						return &msg, nil
+					}
+				}
+			}
+			file.Close()
+		}
+		s.mu.RUnlock()
+	}
+
+	return nil, fmt.Errorf("message not found")
+}
+
 // WEBHOOKS AND TEMPLATES (Still using standard JSON as they are small and frequently updated)
 
 func (s *FileSessionStore) AddWebhook(apiKey, sessionID string, webhook WebhookData) error {
