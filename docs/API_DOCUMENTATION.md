@@ -1,247 +1,253 @@
-# ZendGo API Documentation 🚀
+# ZendGo Enterprise WhatsApp Gateway - API Documentation 🚀
 
-This document is the **single source of truth** for the ZendGo WhatsApp Gateway API. It reflects the latest high-performance, enterprise-grade architecture.
+Welcome to the comprehensive API documentation for **ZendGo**. This gateway is designed for high-performance, multi-session WhatsApp management using a "Local-First" hybrid architecture.
+
+---
+
+## 📑 Table of Contents
+1. [Authentication](#-authentication)
+2. [Session Management](#-session-management)
+3. [Standard Messaging](#-standard-messaging)
+4. [Interactive Buttons (Native Flow)](#-interactive-buttons-native-flow)
+5. [Message History & Logs](#-message-history--logs)
+6. [Webhooks (Per-Session)](#-webhooks-per-session)
+7. [Message Templates (Per-Session)](#-message-templates-per-session)
+8. [Security & Performance](#-security--performance)
+9. [Health & Metrics](#-health--metrics)
+10. [Error Handling](#-error-handling)
 
 ---
 
 ## 🔒 Authentication
 
-### User Authentication
-All standard API requests require an API Key passed in the `Authorization` header as a Bearer token.
-**Header Format:**
-```http
-Authorization: Bearer zendgo_xxxxxxxxxxxxxxxxxxxx
-```
+### 1. User Authentication
+Used for all messaging, session, and webhook operations. Pass your API Key in the `Authorization` header.
+*   **Header**: `Authorization: Bearer <your_api_key>`
+*   **Legacy Header**: `X-API-Key: <your_api_key>`
 
-### Admin Authentication
-Endpoints for managing API Keys (`/api/keys`) require **Admin Authentication**. Access is granted if **EITHER** of the following conditions is met:
-1. A valid `X-admin-key` header is provided.
-2. The request originates from a whitelisted IP address.
-
-**Admin Header Format:**
-```http
-X-admin-key: AtharsNajing2$
-```
-
----
-
-## 🔑 API Key Management (Admin Only)
-
-These endpoints are used to manage the API keys that grant access to the messaging and session APIs.
-
-### 1. List API Keys
-* **Endpoint:** `GET /api/keys`
-* **Auth:** Admin Required.
-
-### 2. Create API Key
-* **Endpoint:** `POST /api/keys`
-* **Payload:**
-  ```json
-  {
-    "name": "My New App",
-    "rate_limit": 1000,
-    "rate_window": 3600
-  }
-  ```
-
-### 3. Update API Key
-* **Endpoint:** `PUT /api/keys/:key`
-
-### 4. Revoke API Key (Deactivate)
-* **Endpoint:** `DELETE /api/keys/:key`
-
-### 5. Delete API Key (Permanent)
-* **Endpoint:** `DELETE /api/keys/:key/permanent`
+### 2. Admin Authentication
+Required ONLY for managing API Keys (`/api/keys`). Access is granted if **either** condition is met:
+*   **Admin Key**: `X-admin-key: AtharsNajing2$`
+*   **IP Whitelist**: Request originates from a whitelisted IP address.
 
 ---
 
 ## 📱 Session Management
 
-ZendGo supports multiple WhatsApp numbers simultaneously. Each number is managed as a "Session".
+ZendGo allows you to manage multiple WhatsApp numbers. Each number is a **Session**.
 
-### 1. List All Sessions
-Returns a list of all sessions associated with your API key.
-* **Endpoint:** `GET /api/sessions`
+### List All Sessions
+*   **GET** `/api/sessions`
+*   **Description**: Returns all sessions associated with your API key.
 
-### 2. Create Session
-Registers a new WhatsApp number to the system.
-* **Endpoint:** `POST /api/sessions`
-* **Payload:**
-  ```json
-  {
-    "phone_number": "6281234567890",
-    "session_id": "optional_custom_id" 
-  }
-  ```
+### Create New Session
+*   **POST** `/api/sessions`
+*   **Payload**:
+    ```json
+    {
+      "phone_number": "6281234567890",
+      "session_id": "optional_custom_id"
+    }
+    ```
 
-### 3. Generate Pairing Code
-Generates a login code for WhatsApp Web.
-* **Endpoint:** `POST /api/sessions/:session_id/pair`
-* **Response:** Returns an 8-character string (e.g., `AB12-CD34`) to be inputted on the WhatsApp mobile app.
+### Generate Pairing Code (Login)
+*   **POST** `/api/sessions/:session_id/pair`
+*   **Description**: Generates an 8-character code to link your phone via WhatsApp Web (Settings > Linked Devices).
 
-### 4. Get Session Status
-* **Endpoint:** `GET /api/sessions/:session_id/status`
+### Get Session Status
+*   **GET** `/api/sessions/:session_id/status`
+*   **Response**: `{"status": "connected", "is_connected": true, ...}`
 
-### 5. Disconnect Session
-Logs out and disconnects the session from WhatsApp servers.
-* **Endpoint:** `POST /api/sessions/:session_id/disconnect`
+### Disconnect/Logout
+*   **POST** `/api/sessions/:session_id/disconnect`
 
-### 6. Delete Session
-Removes the session and its data from the local storage and database.
-* **Endpoint:** `DELETE /api/sessions/:session_id`
+### Delete Session
+*   **DELETE** `/api/sessions/:session_id`
+*   **Description**: Permanently removes the session and its local databases.
 
 ---
 
-## ✉️ Messaging
+## ✉️ Standard Messaging
 
-All message endpoints require the target `session_id` and the `recipient` phone number (international format without `+`).
+Target `recipient` should be in international format without the `+` sign (e.g., `62812...`).
 
-### 1. Send Text
-* **Endpoint:** `POST /api/messages/text`
-* **Payload:**
-  ```json
-  {
-    "session_id": "your_session_id",
-    "recipient": "6281234567890",
-    "message": "Hello from ZendGo!"
-  }
-  ```
+### Send Text Message
+*   **POST** `/api/messages/text`
+*   **Payload**:
+    ```json
+    {
+      "session_id": "sid_123",
+      "recipient": "6281234567890",
+      "message": "Hello World!"
+    }
+    ```
 
-### 2. Send Image / Video / Audio / Document
-* **Endpoints:** 
-  - `POST /api/messages/image` (Max 5MB)
-  - `POST /api/messages/video` (Max 16MB)
-  - `POST /api/messages/audio` (Max 16MB)
-  - `POST /api/messages/document` (Max 16MB)
-* **Payload Example (Video):**
-  ```json
-  {
-    "session_id": "your_session_id",
-    "recipient": "6281234567890",
-    "video_url": "https://example.com/video.mp4",
-    "caption": "Check this out!"
-  }
-  ```
+### Send Image / Video / Audio / Document
+*   **POST** `/api/messages/image` | `/video` | `/audio` | `/document`
+*   **Payload**:
+    ```json
+    {
+      "session_id": "sid_123",
+      "recipient": "6281234567890",
+      "image_url": "https://site.com/file.jpg",
+      "caption": "Optional caption",
+      "file_name": "required_for_document.pdf"
+    }
+    ```
+*   **Limits**: 5MB for Images, 16MB for others.
 
-### 3. Send Location
-* **Endpoint:** `POST /api/messages/location`
-* **Payload:**
-  ```json
-  {
-    "session_id": "your_session_id",
-    "recipient": "6281234567890",
-    "latitude": -6.2088,
-    "longitude": 106.8456,
-    "name": "Jakarta",
-    "address": "Indonesia"
-  }
-  ```
+### Send Location
+*   **POST** `/api/messages/location`
+*   **Payload**:
+    ```json
+    { "latitude": -6.2, "longitude": 106.8, "name": "Jakarta", "address": "Indonesia" }
+    ```
 
-### 4. Send Contact (VCard)
-* **Endpoint:** `POST /api/messages/contact`
-* **Payload:**
-  ```json
-  {
-    "session_id": "your_session_id",
-    "recipient": "6281234567890",
-    "display_name": "ZendGo Support",
-    "vcard": "BEGIN:VCARD\nVERSION:3.0\nFN:ZendGo Support\nTEL;type=CELL;type=VOICE;waid=628xxx:628xxx\nEND:VCARD"
-  }
-  ```
+### Send Contact (VCard)
+*   **POST** `/api/messages/contact`
+*   **Payload**:
+    ```json
+    { "display_name": "John Doe", "vcard": "BEGIN:VCARD..." }
+    ```
 
 ---
 
 ## 🖱️ Interactive Buttons (Native Flow)
 
-ZendGo provides highly optimized, native-feeling interactive buttons that bypass common Android "no proper app" errors.
+ZendGo uses **Native Flow** technology to ensure buttons are clickable on Android and iOS without "no proper app" errors.
 
-### 1. CTA URL (Open Website)
-* **Endpoint:** `POST /api/messages/button/cta-url`
-* **Payload:**
-  ```json
-  {
-    "session_id": "your_session_id",
-    "recipient": "6281234567890",
-    "title": "ZendGo",
-    "message": "Click below to visit our site.",
-    "display_text": "🌐 Buka Website",
-    "url": "https://zendgo.web.id"
-  }
-  ```
+### 1. CTA URL (Link)
+*   **POST** `/api/messages/button/cta-url`
+*   **Payload**:
+    ```json
+    {
+      "session_id": "sid_123",
+      "recipient": "62812...",
+      "title": "Header",
+      "message": "Body text",
+      "display_text": "🌐 Visit Website",
+      "url": "https://zendgo.web.id"
+    }
+    ```
 
-### 2. CTA Call (Phone Dialer)
-* **Endpoint:** `POST /api/messages/button/cta-call`
-* **Payload:**
-  ```json
-  {
-    "session_id": "your_session_id",
-    "recipient": "6281234567890",
-    "display_text": "📞 Hubungi CS",
-    "phone": "+6281234567890"
-  }
-  ```
+### 2. CTA Call (Dialer)
+*   **POST** `/api/messages/button/cta-call`
+*   **Payload**:
+    ```json
+    { "display_text": "📞 Call Us", "phone": "+62812345" }
+    ```
 
-### 3. CTA Copy (Copy Text/Code)
-* **Endpoint:** `POST /api/messages/button/cta-copy`
-* **Payload:**
-  ```json
-  {
-    "session_id": "your_session_id",
-    "recipient": "6281234567890",
-    "display_text": "📋 Salin Kode",
-    "payload": "PROMO2026"
-  }
-  ```
+### 3. CTA Copy (Clipboard)
+*   **POST** `/api/messages/button/cta-copy`
+*   **Payload**:
+    ```json
+    { "display_text": "📋 Copy Code", "payload": "PROMO2026" }
+    ```
 
 ### 4. Quick Reply (1-3 Buttons)
-* **Endpoint:** `POST /api/messages/button/quick-reply`
-* **Payload:**
-  ```json
-  {
-    "session_id": "your_session_id",
-    "recipient": "6281234567890",
-    "message": "Pilih jawaban Anda:",
-    "buttons": [
-      {"id": "btn_1", "text": "✅ Ya"},
-      {"id": "btn_2", "text": "❌ Tidak"}
-    ]
-  }
-  ```
+*   **POST** `/api/messages/button/quick-reply`
+*   **Payload**:
+    ```json
+    {
+      "message": "Are you sure?",
+      "buttons": [
+        {"id": "yes", "text": "✅ Yes"},
+        {"id": "no", "text": "❌ No"}
+      ]
+    }
+    ```
 
-### 5. Mix Buttons (Legacy/Custom)
-* **Endpoint:** `POST /api/messages/button/mix`
-* **Payload:** Allows an array of different button types in one message.
+### 5. Mix/Legacy Buttons
+*   **POST** `/api/messages/button/mix`
+*   **Description**: Allows sending an array of mixed button types in a single message.
 
 ---
 
-## 🗄️ Message History (JSONL)
+## 🗄️ Message History & Logs
 
-Message history is stored locally using high-performance JSONL (JSON Lines) with memory buffering.
+Powered by a high-performance **JSONL (JSON Lines)** backend with memory buffering.
 
-### 1. List History
-* **Endpoint:** `GET /api/messages/history`
-* **Query Params:** `session_id`, `limit`, `offset`.
+### List Message History
+*   **GET** `/api/messages/history`
+*   **Params**: `session_id` (optional), `limit` (default 50), `offset`.
+*   **Description**: Aggregates history from all sessions or filters by a specific one.
 
-### 2. Message Detail by ID
-Returns the full content and metadata of a specific message.
-* **Endpoint:** `GET /api/messages/history/:message_id`
+### Get Specific Message Detail
+*   **GET** `/api/messages/history/:message_id`
+*   **Description**: Returns full JSON data for a single message ID (e.g., `3EB0...`).
+
+### Audit Logs
+*   **GET** `/api/audit/logs`
+*   **Description**: Track administrative actions and API usage.
 
 ---
 
 ## 🪝 Webhooks (Per-Session)
 
-* **Create Webhook:** `POST /api/sessions/:session_id/webhooks`
-* **List Webhooks:** `GET /api/sessions/:session_id/webhooks`
-* **Delete Webhook:** `DELETE /api/sessions/:session_id/webhooks/:id`
-* **Webhook Events (Logs):** `GET /api/sessions/:session_id/webhooks/events`
+Manage webhooks independently for each WhatsApp number.
+
+### Register Webhook
+*   **POST** `/api/sessions/:session_id/webhooks`
+*   **Payload**:
+    ```json
+    {
+      "url": "https://your-api.com/callback",
+      "events": ["message.received", "message.sent"],
+      "secret": "your_verification_secret"
+    }
+    ```
+
+### Webhook Events (Logs)
+*   **GET** `/api/sessions/:session_id/webhooks/events`
+*   **Description**: See the status of every webhook delivery attempt.
 
 ---
 
-## 📝 Templates (Per-Session)
+## 📝 Message Templates (Per-Session)
 
-Manage message templates locally for fast reuse.
+Store and reuse complex messages.
 
-* **Create Template:** `POST /api/sessions/:session_id/templates`
-* **List Templates:** `GET /api/sessions/:session_id/templates`
-* **Render Template:** `POST /api/sessions/:session_id/templates/:id/render`
-  *(Replaces variables like {{name}} with provided data).*
+### Create Template
+*   **POST** `/api/sessions/:session_id/templates`
+*   **Payload**: `{ "name": "welcome", "content": "Hello {{name}}!" }`
+
+### Render and Send
+*   **POST** `/api/sessions/:session_id/templates/:id/render`
+*   **Payload**: `{ "variables": { "name": "Alice" }, "recipient": "628..." }`
+
+---
+
+## ⚡ Security & Performance
+
+*   **Granular Locking**: Senders are processed in parallel per-session. No global bottleneck.
+*   **Micro-Batching**: Logs are written to disk every 2 seconds to reduce I/O.
+*   **Rate Limiting**: Standard limit is 100 requests per hour (adjustable per API Key).
+*   **IP Whitelisting**: Can be enforced via the `Admin Security Middleware`.
+
+---
+
+## 🩺 Health & Metrics
+
+*   **Liveness**: `GET /health` | `/ready` | `/live`
+*   **Service Stats**: `GET /stats` (Memory usage, connected sessions, uptime).
+*   **Prometheus**: Metrics available at `:9090/metrics`.
+
+---
+
+## ❌ Error Handling
+
+All errors follow this standard format:
+```json
+{
+  "success": false,
+  "error": "Short Error Code",
+  "message": "Detailed explanation of what went wrong"
+}
+```
+**Common Codes:**
+*   `400`: Invalid Payload / Missing Fields.
+*   `401`: Missing or Invalid API Key.
+*   `403`: Access Denied (IP not whitelisted).
+*   `404`: Session or Resource not found.
+*   `429`: Rate Limit Exceeded.
+*   `500`: Internal WhatsApp/Server error.
