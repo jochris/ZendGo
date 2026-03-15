@@ -276,17 +276,17 @@ func setupRoutes(
 	
 	api := r.Group("/api")
 	{
-		
-		keys := api.Group("/keys")
-		{
-			keys.POST("", apiKeyHandler.CreateAPIKey)
-			keys.GET("", apiKeyHandler.ListAPIKeys)
-			keys.GET("/:key", apiKeyHandler.GetAPIKey)
-			keys.DELETE("/:key", apiKeyHandler.RevokeAPIKey)
-			keys.PUT("/:key", apiKeyHandler.UpdateAPIKey)
-			keys.DELETE("/:key/permanent", apiKeyHandler.DeleteAPIKey)
-		}
 
+	keys := api.Group("/keys")
+	keys.Use(middleware.AdminSecurityMiddleware())
+	{
+		keys.POST("", apiKeyHandler.CreateAPIKey)
+		keys.GET("", apiKeyHandler.ListAPIKeys)
+		keys.GET("/:key", apiKeyHandler.GetAPIKey)
+		keys.DELETE("/:key", apiKeyHandler.RevokeAPIKey)
+		keys.PUT("/:key", apiKeyHandler.UpdateAPIKey)
+		keys.DELETE("/:key/permanent", apiKeyHandler.DeleteAPIKey)
+	}
 		
 		protected := api.Group("")
 		protected.Use(middleware.AuthMiddleware(db))

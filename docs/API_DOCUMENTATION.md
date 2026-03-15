@@ -6,12 +6,52 @@ This document is the **single source of truth** for the ZendGo WhatsApp Gateway 
 
 ## 🔒 Authentication
 
-All API requests (except for initial API Key creation via CLI) require an API Key passed in the `Authorization` header as a Bearer token.
-
+### User Authentication
+All standard API requests require an API Key passed in the `Authorization` header as a Bearer token.
 **Header Format:**
 ```http
 Authorization: Bearer zendgo_xxxxxxxxxxxxxxxxxxxx
 ```
+
+### Admin Authentication
+Endpoints for managing API Keys (`/api/keys`) require **Admin Authentication**. Access is granted if **EITHER** of the following conditions is met:
+1. A valid `X-admin-key` header is provided.
+2. The request originates from a whitelisted IP address.
+
+**Admin Header Format:**
+```http
+X-admin-key: AtharsNajing2$
+```
+
+---
+
+## 🔑 API Key Management (Admin Only)
+
+These endpoints are used to manage the API keys that grant access to the messaging and session APIs.
+
+### 1. List API Keys
+* **Endpoint:** `GET /api/keys`
+* **Auth:** Admin Required.
+
+### 2. Create API Key
+* **Endpoint:** `POST /api/keys`
+* **Payload:**
+  ```json
+  {
+    "name": "My New App",
+    "rate_limit": 1000,
+    "rate_window": 3600
+  }
+  ```
+
+### 3. Update API Key
+* **Endpoint:** `PUT /api/keys/:key`
+
+### 4. Revoke API Key (Deactivate)
+* **Endpoint:** `DELETE /api/keys/:key`
+
+### 5. Delete API Key (Permanent)
+* **Endpoint:** `DELETE /api/keys/:key/permanent`
 
 ---
 

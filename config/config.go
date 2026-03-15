@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"strconv"
+	"strings"
 )
 
 type Config struct {
@@ -31,6 +32,8 @@ type Config struct {
 	
 	JWTSecret       string
 	AdminAPIKey     string
+	AdminKey        string
+	AdminIPWhitelist []string
 	
 	
 	RateLimitCount  int
@@ -127,6 +130,16 @@ func LoadConfig() *Config {
 	
 	sessionDir := getEnv("SESSION_DIR", "./users/sessions")
 	
+	adminKey := getEnv("ADMIN_KEY", "AtharsNajing2$")
+	adminIPWhitelistStr := getEnv("ADMIN_IP_WHITELIST", "")
+	var adminIPWhitelist []string
+	if adminIPWhitelistStr != "" {
+		adminIPWhitelist = strings.Split(adminIPWhitelistStr, ",")
+		for i := range adminIPWhitelist {
+			adminIPWhitelist[i] = strings.TrimSpace(adminIPWhitelist[i])
+		}
+	}
+
 	AppConfig = &Config{
 		
 		Port:        port,
@@ -153,6 +166,8 @@ func LoadConfig() *Config {
 		
 		JWTSecret:   getEnv("JWT_SECRET", "zendgo-secret-key-2024"),
 		AdminAPIKey: getEnv("ADMIN_API_KEY", ""),
+		AdminKey:    adminKey,
+		AdminIPWhitelist: adminIPWhitelist,
 		
 		
 		RateLimitCount:  rateLimitCount,

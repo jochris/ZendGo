@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"net/http"
 
+	"zendgo/config"
 	"zendgo/models"
 
 	"github.com/gin-gonic/gin"
@@ -144,6 +145,37 @@ func RequestIDMiddleware() gin.HandlerFunc {
 		c.Header("X-Request-ID", requestID)
 		
 		c.Next()
+	}
+}
+
+func AdminSecurityMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		adminKey := c.GetHeader("X-admin-key")
+		clientIP := c.ClientIP()
+
+		// Check Admin Key
+		if adminKey != "" && adminKey == config.AppConfig.AdminKey {
+			c.Next()
+			return
+		}
+
+		// Check IP Whitelist
+		if len(config.AppConfig.AdminIPWhitelist) > 0 {
+			for _, allowedIP := range config.AppConfig.AdminIPWhitelist {
+				if clientIP == allowedIP {
+					c.Next()
+					return
+				}
+			}
+		}
+
+		// If neither is valid
+		c.JSON(http.StatusForbidden, gin.H{
+			"success": false,
+			"error":   "Access denied",
+			"message": "Valid X-admin-key or whitelisted IP address is required",
+		})
+		c.Abort()
 	}
 }
 
