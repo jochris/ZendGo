@@ -1,253 +1,343 @@
-# ZendGo Enterprise WhatsApp Gateway - API Documentation 🚀
+# ZendGo Enterprise WhatsApp Gateway - Complete API Reference 🚀
 
-Welcome to the comprehensive API documentation for **ZendGo**. This gateway is designed for high-performance, multi-session WhatsApp management using a "Local-First" hybrid architecture.
+Welcome to the definitive guide for **ZendGo**. This gateway is a high-performance, enterprise-grade solution for managing multiple WhatsApp sessions simultaneously.
 
----
-
-## 📑 Table of Contents
-1. [Authentication](#-authentication)
-2. [Session Management](#-session-management)
-3. [Standard Messaging](#-standard-messaging)
-4. [Interactive Buttons (Native Flow)](#-interactive-buttons-native-flow)
-5. [Message History & Logs](#-message-history--logs)
-6. [Webhooks (Per-Session)](#-webhooks-per-session)
-7. [Message Templates (Per-Session)](#-message-templates-per-session)
-8. [Security & Performance](#-security--performance)
-9. [Health & Metrics](#-health--metrics)
-10. [Error Handling](#-error-handling)
+## 📌 Base URL
+All API requests should be made to:
+`http://your-server-ip:9213/api`
 
 ---
 
 ## 🔒 Authentication
 
-### 1. User Authentication
-Used for all messaging, session, and webhook operations. Pass your API Key in the `Authorization` header.
+### 1. User Authentication (Standard API)
+Used for messaging, sessions, and webhook operations. Pass your API Key in the `Authorization` header.
 *   **Header**: `Authorization: Bearer <your_api_key>`
 *   **Legacy Header**: `X-API-Key: <your_api_key>`
 
-### 2. Admin Authentication
-Required ONLY for managing API Keys (`/api/keys`). Access is granted if **either** condition is met:
-*   **Admin Key**: `X-admin-key: AtharsNajing2$`
-*   **IP Whitelist**: Request originates from a whitelisted IP address.
+### 2. Admin Authentication (Key Management)
+Required ONLY for managing API Keys (`/keys`).
+*   **Method A (Header)**: `X-admin-key: AtharsNajing2$`
+*   **Method B (Whitelist)**: Request from a whitelisted IP.
 
 ---
 
 ## 📱 Session Management
 
-ZendGo allows you to manage multiple WhatsApp numbers. Each number is a **Session**.
-
-### List All Sessions
-*   **GET** `/api/sessions`
-*   **Description**: Returns all sessions associated with your API key.
-
-### Create New Session
-*   **POST** `/api/sessions`
-*   **Payload**:
-    ```json
-    {
+### 1. Create New Session
+Registers a new WhatsApp number.
+*   **POST** `/sessions`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/sessions \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
       "phone_number": "6281234567890",
-      "session_id": "optional_custom_id"
-    }
+      "session_id": "session_custom_01"
+    }'
     ```
 
-### Generate Pairing Code (Login)
-*   **POST** `/api/sessions/:session_id/pair`
-*   **Description**: Generates an 8-character code to link your phone via WhatsApp Web (Settings > Linked Devices).
+### 2. Generate Pairing Code
+Generates an 8-character code to link your phone.
+*   **POST** `/sessions/:session_id/pair`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/sessions/session_custom_01/pair \
+    -H "Authorization: Bearer YOUR_API_KEY"
+    ```
 
-### Get Session Status
-*   **GET** `/api/sessions/:session_id/status`
-*   **Response**: `{"status": "connected", "is_connected": true, ...}`
+### 3. List All Sessions
+*   **GET** `/sessions`
+*   **cURL Example**:
+    ```bash
+    curl -G http://localhost:9213/api/sessions \
+    -H "Authorization: Bearer YOUR_API_KEY"
+    ```
 
-### Disconnect/Logout
-*   **POST** `/api/sessions/:session_id/disconnect`
+### 4. Check Session Status
+*   **GET** `/sessions/:session_id/status`
+*   **cURL Example**:
+    ```bash
+    curl http://localhost:9213/api/sessions/session_custom_01/status \
+    -H "Authorization: Bearer YOUR_API_KEY"
+    ```
 
-### Delete Session
-*   **DELETE** `/api/sessions/:session_id`
-*   **Description**: Permanently removes the session and its local databases.
+### 5. Disconnect/Logout Session
+*   **POST** `/sessions/:session_id/disconnect`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/sessions/session_custom_01/disconnect \
+    -H "Authorization: Bearer YOUR_API_KEY"
+    ```
 
 ---
 
 ## ✉️ Standard Messaging
 
-Target `recipient` should be in international format without the `+` sign (e.g., `62812...`).
-
-### Send Text Message
-*   **POST** `/api/messages/text`
-*   **Payload**:
-    ```json
-    {
-      "session_id": "sid_123",
+### 1. Send Text Message
+*   **POST** `/messages/text`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/text \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
       "recipient": "6281234567890",
-      "message": "Hello World!"
-    }
+      "message": "Hello! This is a test message from ZendGo."
+    }'
     ```
 
-### Send Image / Video / Audio / Document
-*   **POST** `/api/messages/image` | `/video` | `/audio` | `/document`
-*   **Payload**:
-    ```json
-    {
-      "session_id": "sid_123",
+### 2. Send Image
+*   **POST** `/messages/image`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/image \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
       "recipient": "6281234567890",
-      "image_url": "https://site.com/file.jpg",
-      "caption": "Optional caption",
-      "file_name": "required_for_document.pdf"
-    }
+      "image_url": "https://example.com/photo.jpg",
+      "caption": "Check out this image!"
+    }'
     ```
-*   **Limits**: 5MB for Images, 16MB for others.
+    *(Limit: 5MB)*
 
-### Send Location
-*   **POST** `/api/messages/location`
-*   **Payload**:
-    ```json
-    { "latitude": -6.2, "longitude": 106.8, "name": "Jakarta", "address": "Indonesia" }
+### 3. Send Video
+*   **POST** `/messages/video`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/video \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
+      "recipient": "6281234567890",
+      "video_url": "https://example.com/video.mp4",
+      "caption": "Check out this video!"
+    }'
     ```
+    *(Limit: 16MB)*
 
-### Send Contact (VCard)
-*   **POST** `/api/messages/contact`
-*   **Payload**:
-    ```json
-    { "display_name": "John Doe", "vcard": "BEGIN:VCARD..." }
+### 4. Send Document
+*   **POST** `/messages/document`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/document \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
+      "recipient": "6281234567890",
+      "document_url": "https://example.com/report.pdf",
+      "file_name": "Monthly_Report.pdf",
+      "caption": "Here is the report you requested."
+    }'
+    ```
+    *(Limit: 16MB)*
+
+### 5. Send Location
+*   **POST** `/messages/location`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/location \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
+      "recipient": "6281234567890",
+      "latitude": -6.2088,
+      "longitude": 106.8456,
+      "name": "ZendGo HQ",
+      "address": "Jakarta, Indonesia"
+    }'
     ```
 
 ---
 
 ## 🖱️ Interactive Buttons (Native Flow)
 
-ZendGo uses **Native Flow** technology to ensure buttons are clickable on Android and iOS without "no proper app" errors.
+ZendGo's button endpoints are optimized to trigger OS-level intents (Browser, Dialer, Clipboard) reliably.
 
-### 1. CTA URL (Link)
-*   **POST** `/api/messages/button/cta-url`
-*   **Payload**:
-    ```json
-    {
-      "session_id": "sid_123",
-      "recipient": "62812...",
-      "title": "Header",
-      "message": "Body text",
-      "display_text": "🌐 Visit Website",
+### 1. CTA URL (Open Link)
+*   **POST** `/messages/button/cta-url`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/button/cta-url \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
+      "recipient": "6281234567890",
+      "title": "Visit Site",
+      "message": "Click below to visit our official website.",
+      "display_text": "🌐 Open Website",
       "url": "https://zendgo.web.id"
-    }
+    }'
     ```
 
-### 2. CTA Call (Dialer)
-*   **POST** `/api/messages/button/cta-call`
-*   **Payload**:
-    ```json
-    { "display_text": "📞 Call Us", "phone": "+62812345" }
+### 2. CTA Call (Phone Dialer)
+*   **POST** `/messages/button/cta-call`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/button/cta-call \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
+      "recipient": "6281234567890",
+      "message": "Call our 24/7 support line.",
+      "display_text": "📞 Call Support",
+      "phone": "+6281234567890"
+    }'
     ```
 
 ### 3. CTA Copy (Clipboard)
-*   **POST** `/api/messages/button/cta-copy`
-*   **Payload**:
-    ```json
-    { "display_text": "📋 Copy Code", "payload": "PROMO2026" }
+*   **POST** `/messages/button/cta-copy`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/button/cta-copy \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
+      "recipient": "6281234567890",
+      "message": "Use this code at checkout.",
+      "display_text": "📋 Copy Promo Code",
+      "payload": "ZENDGO_SAVE_50"
+    }'
     ```
 
-### 4. Quick Reply (1-3 Buttons)
-*   **POST** `/api/messages/button/quick-reply`
-*   **Payload**:
-    ```json
-    {
-      "message": "Are you sure?",
+### 4. Quick Reply (Text Buttons)
+*   **POST** `/messages/button/quick-reply`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/messages/button/quick-reply \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "session_id": "sid_01",
+      "recipient": "6281234567890",
+      "message": "How was your experience?",
       "buttons": [
-        {"id": "yes", "text": "✅ Yes"},
-        {"id": "no", "text": "❌ No"}
+        {"id": "rate_5", "text": "⭐ Excellent"},
+        {"id": "rate_3", "text": "😐 Average"},
+        {"id": "rate_1", "text": "👎 Poor"}
       ]
-    }
+    }'
     ```
-
-### 5. Mix/Legacy Buttons
-*   **POST** `/api/messages/button/mix`
-*   **Description**: Allows sending an array of mixed button types in a single message.
 
 ---
 
-## 🗄️ Message History & Logs
+## 🗄️ Message History (High Performance)
 
-Powered by a high-performance **JSONL (JSON Lines)** backend with memory buffering.
+History is stored in JSONL format with memory buffering for near-instant retrieval.
 
-### List Message History
-*   **GET** `/api/messages/history`
-*   **Params**: `session_id` (optional), `limit` (default 50), `offset`.
-*   **Description**: Aggregates history from all sessions or filters by a specific one.
+### 1. Get Message History
+*   **GET** `/messages/history`
+*   **Query Params**:
+    - `session_id`: (Optional) Filter by session.
+    - `limit`: (Optional) Number of records (default 50).
+    - `offset`: (Optional) Pagination offset.
+*   **cURL Example**:
+    ```bash
+    curl -G http://localhost:9213/api/messages/history \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -d "limit=10" \
+    -d "session_id=sid_01"
+    ```
 
-### Get Specific Message Detail
-*   **GET** `/api/messages/history/:message_id`
-*   **Description**: Returns full JSON data for a single message ID (e.g., `3EB0...`).
-
-### Audit Logs
-*   **GET** `/api/audit/logs`
-*   **Description**: Track administrative actions and API usage.
+### 2. Get Message Detail by ID
+*   **GET** `/messages/history/:message_id`
+*   **cURL Example**:
+    ```bash
+    curl http://localhost:9213/api/messages/history/3EB04FC30F189F250383C2 \
+    -H "Authorization: Bearer YOUR_API_KEY"
+    ```
 
 ---
 
 ## 🪝 Webhooks (Per-Session)
 
-Manage webhooks independently for each WhatsApp number.
+Receive incoming messages and status updates at your own URL.
 
-### Register Webhook
-*   **POST** `/api/sessions/:session_id/webhooks`
-*   **Payload**:
-    ```json
-    {
-      "url": "https://your-api.com/callback",
-      "events": ["message.received", "message.sent"],
-      "secret": "your_verification_secret"
-    }
+### 1. Register Webhook
+*   **POST** `/sessions/:session_id/webhooks`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/sessions/sid_01/webhooks \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "url": "https://callback.yoursite.com/webhook",
+      "events": ["message.received", "message.sent", "message.delivered", "message.read"],
+      "secret": "my_secure_secret"
+    }'
     ```
 
-### Webhook Events (Logs)
-*   **GET** `/api/sessions/:session_id/webhooks/events`
-*   **Description**: See the status of every webhook delivery attempt.
+### 2. Get Webhook Delivery Logs
+*   **GET** `/sessions/:session_id/webhooks/events`
+*   **cURL Example**:
+    ```bash
+    curl http://localhost:9213/api/sessions/sid_01/webhooks/events \
+    -H "Authorization: Bearer YOUR_API_KEY"
+    ```
 
 ---
 
-## 📝 Message Templates (Per-Session)
+## 🔑 API Key Management (Admin Only)
 
-Store and reuse complex messages.
+Requires `X-admin-key: AtharsNajing2$`.
 
-### Create Template
-*   **POST** `/api/sessions/:session_id/templates`
-*   **Payload**: `{ "name": "welcome", "content": "Hello {{name}}!" }`
+### 1. List All API Keys
+*   **GET** `/keys`
+*   **cURL Example**:
+    ```bash
+    curl http://localhost:9213/api/keys \
+    -H "X-admin-key: AtharsNajing2$"
+    ```
 
-### Render and Send
-*   **POST** `/api/sessions/:session_id/templates/:id/render`
-*   **Payload**: `{ "variables": { "name": "Alice" }, "recipient": "628..." }`
-
----
-
-## ⚡ Security & Performance
-
-*   **Granular Locking**: Senders are processed in parallel per-session. No global bottleneck.
-*   **Micro-Batching**: Logs are written to disk every 2 seconds to reduce I/O.
-*   **Rate Limiting**: Standard limit is 100 requests per hour (adjustable per API Key).
-*   **IP Whitelisting**: Can be enforced via the `Admin Security Middleware`.
-
----
-
-## 🩺 Health & Metrics
-
-*   **Liveness**: `GET /health` | `/ready` | `/live`
-*   **Service Stats**: `GET /stats` (Memory usage, connected sessions, uptime).
-*   **Prometheus**: Metrics available at `:9090/metrics`.
+### 2. Create API Key
+*   **POST** `/keys`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/keys \
+    -H "X-admin-key: AtharsNajing2$" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "name": "Production App",
+      "rate_limit": 5000,
+      "rate_window": 3600
+    }'
+    ```
 
 ---
 
-## ❌ Error Handling
+## 🩺 System Health & Stats
 
-All errors follow this standard format:
+### 1. Get Service Statistics
+*   **GET** `/stats`
+*   **cURL Example**:
+    ```bash
+    curl http://localhost:9213/api/stats -H "Authorization: Bearer YOUR_API_KEY"
+    ```
+    *(Returns uptime, memory usage, and number of connected sessions).*
+
+### 2. Health Checks
+*   `GET /health`: Basic health check.
+*   `GET /ready`: Check if the service is ready to accept traffic.
+*   `GET /metrics`: Prometheus metrics (available at `:9090/metrics`).
+
+---
+
+## ❌ Standard Error Response
+All errors return a 4xx or 500 status code with the following JSON:
 ```json
 {
   "success": false,
-  "error": "Short Error Code",
-  "message": "Detailed explanation of what went wrong"
+  "error": "ERROR_CODE",
+  "message": "Human readable explanation"
 }
 ```
-**Common Codes:**
-*   `400`: Invalid Payload / Missing Fields.
-*   `401`: Missing or Invalid API Key.
-*   `403`: Access Denied (IP not whitelisted).
-*   `404`: Session or Resource not found.
-*   `429`: Rate Limit Exceeded.
-*   `500`: Internal WhatsApp/Server error.
