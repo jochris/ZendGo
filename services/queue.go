@@ -44,6 +44,14 @@ func NewMessageQueueService(db *gorm.DB, workerCount int, processor MessageProce
 		processor:   processor,
 	}
 
+	// Recover stuck messages from previous runs
+	// If a message was "processing" when the service stopped, it won't be picked up again unless reset.
+	db.Model(&models.MessageQueue{}).
+		Where("status = ?", "processing").
+		Updates(map[string]interface{}{
+			"status":     "pending",
+			"last_error": "Recovered from crash/restart",
+		})
 	
 	for i := 0; i < workerCount; i++ {
 		go messageQueueService.worker(i)
@@ -228,11 +236,22 @@ func (s *MessageQueueService) scheduler() {
 		case <-s.ctx.Done():
 			return
 		case <-ticker.C:
+			s.cleanupStuckMessages()
 			s.processScheduledMessages()
 		}
 	}
 }
 
+func (s *MessageQueueService) cleanupStuckMessages() {
+	// If a message has been "processing" for > 5 mins, reset it.
+	cutoff := time.Now().Add(-5 * time.Minute)
+	s.db.Model(&models.MessageQueue{}).
+		Where("status = ? AND updated_at < ?", "processing", cutoff).
+		Updates(map[string]interface{}{
+			"status":     "pending",
+			"last_error": "Stuck in processing (timeout)",
+		})
+}
 
 func (s *MessageQueueService) processScheduledMessages() {
 	var queues []models.MessageQueue

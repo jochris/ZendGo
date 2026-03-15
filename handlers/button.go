@@ -2,198 +2,210 @@ package handlers
 
 import (
 	"net/http"
-	"strings"
-	"time"
 
-	"zendgo/models"
 	"zendgo/services"
 
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 )
-
 
 type ButtonHandler struct {
 	whatsappService *services.WhatsAppService
-	db              *gorm.DB
 }
 
-
-func NewButtonHandler(db *gorm.DB, whatsappService *services.WhatsAppService) *ButtonHandler {
+func NewButtonHandler(whatsappService *services.WhatsAppService) *ButtonHandler {
 	return &ButtonHandler{
 		whatsappService: whatsappService,
-		db:              db,
 	}
 }
 
-
-type CTAButtonRequest struct {
-	SessionID  string      `json:"session_id" binding:"required"`
-	Recipient  string      `json:"recipient" binding:"required"`
-	Message    string      `json:"message" binding:"required"`
-	Footer     string      `json:"footer,omitempty"`
-	Title      string      `json:"title,omitempty"`
-	Buttons    []CTAButton `json:"buttons" binding:"required,min=1,max=3"`
+// Structs untuk validasi yang ketat per tipe tombol
+type ButtonBaseRequest struct {
+	SessionID string `json:"session_id" binding:"required"`
+	Recipient string `json:"recipient" binding:"required"`
+	Title     string `json:"title"`
+	Message   string `json:"message" binding:"required"`
+	Footer    string `json:"footer"`
 }
 
-
-type CTAButton struct {
-	ID       string `json:"id" binding:"required"`
-	Text     string `json:"text" binding:"required"`
-	Type     string `json:"type" binding:"required,oneof=cta_url quick_reply call copy_code"`
-	URL      string `json:"url,omitempty"`      
-	Phone    string `json:"phone,omitempty"`    
-	Payload  string `json:"payload,omitempty"`  
+type CTAUrlRequest struct {
+	ButtonBaseRequest
+	DisplayText string `json:"display_text" binding:"required"`
+	URL         string `json:"url" binding:"required,url"`
 }
 
+type CTACallRequest struct {
+	ButtonBaseRequest
+	DisplayText string `json:"display_text" binding:"required"`
+	Phone       string `json:"phone" binding:"required"`
+}
 
+type CTACopyRequest struct {
+	ButtonBaseRequest
+	DisplayText string `json:"display_text" binding:"required"`
+	Payload     string `json:"payload" binding:"required"`
+}
 
-func (h *ButtonHandler) SendCTAButtonMessage(c *gin.Context) {
-	apiKey := c.GetString("api_key")
+type QuickReplyRequest struct {
+	ButtonBaseRequest
+	Buttons []struct {
+		ID   string `json:"id" binding:"required"`
+		Text string `json:"text" binding:"required"`
+	} `json:"buttons" binding:"required"`
+}
 
-	var req CTAButtonRequest
+// Endpoint untuk CTA URL
+func (h *ButtonHandler) SendCTAUrl(c *gin.Context) {
+	var req CTAUrlRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"error":   "Invalid request",
-			"message": err.Error(),
-		})
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid request parameters", "message": err.Error()})
 		return
 	}
 
-	
-	if len(req.Buttons) < 1 || len(req.Buttons) > 3 {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"error":   "Invalid button count",
-			"message": "Buttons must be between 1 and 3",
-		})
-		return
+	// Bungkus jadi format yang diterima service
+	buttons := []interface{}{
+		map[string]interface{}{
+			"id":   "url_btn_1",
+			"text": req.DisplayText,
+			"type": "cta_url",
+			"url":  req.URL,
+		},
 	}
 
-	
-	recipient := req.Recipient
-	if !strings.Contains(recipient, "@") {
-		recipient = recipient + "@s.whatsapp.net"
-	}
-
-	
-	buttonsInterface := make([]interface{}, len(req.Buttons))
-	for i, btn := range req.Buttons {
-		buttonsInterface[i] = btn
-	}
-
-	messageID, err := h.whatsappService.SendCTAButtonMessage(req.SessionID, recipient, req.Message, req.Footer, req.Title, buttonsInterface)
+	messageID, err := h.whatsappService.SendFullButtonMessage(req.SessionID, req.Recipient, req.Message, req.Footer, req.Title, buttons)
 	if err != nil {
-		h.logMessage(apiKey, req.SessionID, req.Recipient, "cta_button", req.Message, "failed", err.Error())
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"error":   "Failed to send CTA button message",
-			"message": err.Error(),
-		})
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Failed to send URL button", "message": err.Error()})
 		return
 	}
 
-	h.logMessage(apiKey, req.SessionID, req.Recipient, "cta_button", req.Message, "sent", "")
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "URL button sent", "data": gin.H{"message_id": messageID}})
+}
+
+// Endpoint untuk CTA Call
+func (h *ButtonHandler) SendCTACall(c *gin.Context) {
+	var req CTACallRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid request", "message": err.Error()})
+		return
+	}
+
+	buttons := []interface{}{
+		map[string]interface{}{
+			"id":    "call_btn_1",
+			"text":  req.DisplayText,
+			"type":  "cta_call",
+			"phone": req.Phone,
+		},
+	}
+
+	messageID, err := h.whatsappService.SendFullButtonMessage(req.SessionID, req.Recipient, req.Message, req.Footer, req.Title, buttons)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Failed to send Call button", "message": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Call button sent", "data": gin.H{"message_id": messageID}})
+}
+
+// Endpoint untuk CTA Copy
+func (h *ButtonHandler) SendCTACopy(c *gin.Context) {
+	var req CTACopyRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid request", "message": err.Error()})
+		return
+	}
+
+	buttons := []interface{}{
+		map[string]interface{}{
+			"id":      "copy_btn_1",
+			"text":    req.DisplayText,
+			"type":    "cta_copy",
+			"payload": req.Payload,
+		},
+	}
+
+	messageID, err := h.whatsappService.SendFullButtonMessage(req.SessionID, req.Recipient, req.Message, req.Footer, req.Title, buttons)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Failed to send Copy button", "message": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Copy button sent", "data": gin.H{"message_id": messageID}})
+}
+
+// Endpoint untuk Quick Reply (Bisa banyak tombol)
+func (h *ButtonHandler) SendQuickReply(c *gin.Context) {
+	var req QuickReplyRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid request", "message": err.Error()})
+		return
+	}
+
+	var buttons []interface{}
+	for _, b := range req.Buttons {
+		buttons = append(buttons, map[string]interface{}{
+			"id":   b.ID,
+			"text": b.Text,
+			"type": "quick_reply",
+		})
+	}
+
+	messageID, err := h.whatsappService.SendFullButtonMessage(req.SessionID, req.Recipient, req.Message, req.Footer, req.Title, buttons)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Failed to send Quick Reply button", "message": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Quick reply button sent", "data": gin.H{"message_id": messageID}})
+}
+
+// Endpoint legacy (untuk mix buttons) tetap dipertahankan
+type ButtonRequest struct {
+	SessionID string `json:"session_id" binding:"required"`
+	Recipient string `json:"recipient" binding:"required"`
+	Title     string `json:"title"`
+	Message   string `json:"message" binding:"required"`
+	Footer    string `json:"footer"`
+	Buttons   []struct {
+		ID      string `json:"id" binding:"required"`
+		Text    string `json:"text" binding:"required"`
+		Type    string `json:"type"` 
+		URL     string `json:"url"`     
+		Phone   string `json:"phone"`   
+		Payload string `json:"payload"` 
+	} `json:"buttons" binding:"required"`
+}
+
+func (h *ButtonHandler) SendFullButtonMessage(c *gin.Context) {
+	var req ButtonRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid request", "message": err.Error()})
+		return
+	}
+
+	buttons := make([]interface{}, len(req.Buttons))
+	for i, b := range req.Buttons {
+		buttons[i] = map[string]interface{}{
+			"id":      b.ID,
+			"text":    b.Text,
+			"type":    b.Type,
+			"url":     b.URL,     
+			"phone":   b.Phone,   
+			"payload": b.Payload, 
+		}
+	}
+
+	messageID, err := h.whatsappService.SendFullButtonMessage(req.SessionID, req.Recipient, req.Message, req.Footer, req.Title, buttons)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Failed to send full button message", "message": err.Error()})
+		return
+	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
+		"message": "Full button message sent successfully",
 		"data": gin.H{
 			"message_id": messageID,
 			"recipient":  req.Recipient,
-			"type":       "cta_button",
-			"buttons":    len(req.Buttons),
 		},
-		"message": "CTA button message sent successfully",
 	})
-}
-
-
-
-func (h *ButtonHandler) SendListMessage(c *gin.Context) {
-	apiKey := c.GetString("api_key")
-
-	var req ListMessageRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"error":   "Invalid request",
-			"message": err.Error(),
-		})
-		return
-	}
-
-	
-	recipient := req.Recipient
-	if !strings.Contains(recipient, "@") {
-		recipient = recipient + "@s.whatsapp.net"
-	}
-
-	
-	sectionsInterface := make([]interface{}, len(req.Sections))
-	for i, sec := range req.Sections {
-		sectionsInterface[i] = sec
-	}
-
-	messageID, err := h.whatsappService.SendListMessage(req.SessionID, recipient, req.Title, req.Footer, req.ButtonText, sectionsInterface)
-	if err != nil {
-		h.logMessage(apiKey, req.SessionID, req.Recipient, "list", req.Title, "failed", err.Error())
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"error":   "Failed to send list message",
-			"message": err.Error(),
-		})
-		return
-	}
-
-	h.logMessage(apiKey, req.SessionID, req.Recipient, "list", req.Title, "sent", "")
-
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"data": gin.H{
-			"message_id": messageID,
-			"recipient":  req.Recipient,
-			"type":       "list",
-			"sections":   len(req.Sections),
-		},
-		"message": "List message sent successfully",
-	})
-}
-
-
-type ListMessageRequest struct {
-	SessionID  string          `json:"session_id" binding:"required"`
-	Recipient  string          `json:"recipient" binding:"required"`
-	Title      string          `json:"title" binding:"required"`
-	Footer     string          `json:"footer,omitempty"`
-	ButtonText string          `json:"button_text" binding:"required"`
-	Sections   []ListSection   `json:"sections" binding:"required,min=1"`
-}
-
-
-type ListSection struct {
-	Title string        `json:"title,omitempty"`
-	Rows  []ListRow     `json:"rows" binding:"required,min=1"`
-}
-
-
-type ListRow struct {
-	ID          string `json:"id" binding:"required"`
-	Title       string `json:"title" binding:"required"`
-	Description string `json:"description,omitempty"`
-}
-
-
-func (h *ButtonHandler) logMessage(apiKey, sessionID, recipient, messageType, content, status, errMsg string) {
-	messageLog := &models.MessageLog{
-		APIKey:      apiKey,
-		SessionID:   sessionID,
-		Recipient:   recipient,
-		MessageType: messageType,
-		Content:     content,
-		Status:      status,
-		Error:       errMsg,
-		CreatedAt:   time.Now(),
-	}
-	h.db.Create(messageLog)
 }

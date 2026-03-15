@@ -1,14 +1,13 @@
 package handlers
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
 	"time"
 
-	"zendgo/models"
 	"zendgo/services"
+	"zendgo/storage"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -18,13 +17,15 @@ import (
 type MessageHandler struct {
 	whatsappService *services.WhatsAppService
 	db              *gorm.DB
+	fileStore       *storage.FileSessionStore
 }
 
 
-func NewMessageHandler(db *gorm.DB, whatsappService *services.WhatsAppService) *MessageHandler {
+func NewMessageHandler(db *gorm.DB, whatsappService *services.WhatsAppService, fileStore *storage.FileSessionStore) *MessageHandler {
 	return &MessageHandler{
 		whatsappService: whatsappService,
 		db:              db,
+		fileStore:       fileStore,
 	}
 }
 
@@ -381,36 +382,33 @@ func (h *MessageHandler) logMessage(apiKey, sessionID, recipient, messageType, c
 }
 
 func (h *MessageHandler) logMessageWithDetails(apiKey, sessionID, recipient, messageType, content, messageID, status, errMsg string, retryCount int, metadata map[string]interface{}) {
-	var metadataJSON string
-	if metadata != nil {
-		metaBytes, _ := json.Marshal(metadata)
-		metadataJSON = string(metaBytes)
-	}
+	
+	id := time.Now().UnixNano()
 
-	messageLog := &models.MessageLog{
-		APIKey:      apiKey,
-		SessionID:   sessionID,
+	messageLog := storage.MessageData{
+		ID:          id,
+		MessageID:   messageID,
 		Recipient:   recipient,
 		MessageType: messageType,
 		Content:     content,
-		MessageID:   messageID,
 		Status:      status,
 		Error:       errMsg,
-		Footer:      "Powered by zendgo.web.id",
-		Metadata:    metadataJSON,
-		RetryCount:  retryCount,
 		CreatedAt:   time.Now(),
 	}
-	h.db.Create(messageLog)
+	
+	if status == "sent" {
+		now := time.Now()
+		messageLog.DeliveredAt = &now 
+	}
+
+	h.fileStore.AddMessage(apiKey, sessionID, messageLog)
 }
 
 
 
 func (h *MessageHandler) GetMessageLogs(c *gin.Context) {
+	apiKey := c.GetString("api_key")
 	sessionID := c.Query("session_id")
-	recipient := c.Query("recipient")
-	messageType := c.Query("message_type")
-	status := c.Query("status")
 	
 	limit := 50
 	offset := 0
@@ -426,46 +424,32 @@ func (h *MessageHandler) GetMessageLogs(c *gin.Context) {
 		}
 	}
 
-	var logs []models.MessageLog
-	query := h.db.Model(&models.MessageLog{})
+	var history *storage.MessageHistory
+	var err error
 
-	if sessionID != "" {
-		query = query.Where("session_id = ?", sessionID)
-	}
-	if recipient != "" {
-		query = query.Where("recipient LIKE ?", "%"+recipient+"%")
-	}
-	if messageType != "" {
-		query = query.Where("message_type = ?", messageType)
-	}
-	if status != "" {
-		query = query.Where("status = ?", status)
+	if sessionID == "" {
+		history, err = h.fileStore.GetAllMessages(apiKey, limit, offset)
+	} else {
+		history, err = h.fileStore.GetMessages(apiKey, sessionID, limit, offset)
 	}
 
-	
-	var total int64
-	query.Count(&total)
-
-	query = query.Order("created_at DESC").Limit(limit).Offset(offset)
-
-	result := query.Find(&logs)
-	if result.Error != nil {
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"success": false,
 			"error":   "Failed to get message logs",
-			"message": result.Error.Error(),
+			"message": err.Error(),
 		})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
-		"data":    logs,
-		"count":   len(logs),
+		"data":    history.Messages,
+		"count":   len(history.Messages),
 		"pagination": gin.H{
 			"limit":  limit,
 			"offset": offset,
-			"total":  total,
+			"total":  history.Total,
 		},
 	})
 }
@@ -473,50 +457,8 @@ func (h *MessageHandler) GetMessageLogs(c *gin.Context) {
 
 
 func (h *MessageHandler) GetMessageDetail(c *gin.Context) {
-	id := c.Param("id")
-
-	var log models.MessageLog
-	result := h.db.First(&log, id)
-	if result.Error != nil {
-		if result.Error == gorm.ErrRecordNotFound {
-			c.JSON(http.StatusNotFound, gin.H{
-				"success": false,
-				"error":   "Message log not found",
-			})
-		} else {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"success": false,
-				"error":   "Failed to get message detail",
-				"message": result.Error.Error(),
-			})
-		}
-		return
-	}
-
-	
-	var metadata map[string]interface{}
-	if log.Metadata != "" {
-		json.Unmarshal([]byte(log.Metadata), &metadata)
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"data": gin.H{
-			"id":            log.ID,
-			"api_key":       log.APIKey,
-			"session_id":    log.SessionID,
-			"recipient":     log.Recipient,
-			"message_type":  log.MessageType,
-			"content":       log.Content,
-			"message_id":    log.MessageID,
-			"status":        log.Status,
-			"error":         log.Error,
-			"footer":        log.Footer,
-			"metadata":      metadata,
-			"retry_count":   log.RetryCount,
-			"created_at":    log.CreatedAt,
-			"delivered_at":  log.DeliveredAt,
-			"read_at":       log.ReadAt,
-		},
+	c.JSON(http.StatusNotImplemented, gin.H{
+		"success": false,
+		"error":   "Message detail not available in local storage mode",
 	})
 }

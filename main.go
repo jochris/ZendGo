@@ -64,17 +64,24 @@ func main() {
 	}
 	log.Info().Str("base_dir", cfg.SessionDir).Msg("File session store initialized")
 
-	whatsappService := services.NewWhatsAppService(db, memCache)
+	whatsappService := services.NewWhatsAppService(db, memCache, sessionStore, cfg.SessionDir)
+	
+	// Restore sessions in background
+	go func() {
+		// Wait a bit for everything to settle
+		time.Sleep(5 * time.Second)
+		whatsappService.RestoreSessions()
+	}()
 
-	webhookService := services.NewWebhookService(db)
+	webhookService := services.NewWebhookService(db, sessionStore)
 	auditService := services.NewAuditService(db)
 	queueService := services.NewMessageQueueService(db, 5, whatsappService) 
 
 	
 	apiKeyHandler := handlers.NewAPIKeyHandler(db)
 	sessionHandler := handlers.NewSessionHandler(db, whatsappService)
-	messageHandler := handlers.NewMessageHandler(db, whatsappService)
-	buttonHandler := handlers.NewButtonHandler(db, whatsappService)
+	messageHandler := handlers.NewMessageHandler(db, whatsappService, sessionStore)
+	buttonHandler := handlers.NewButtonHandler(whatsappService)
 	healthHandler := handlers.NewHealthHandler(db)
 	metricsHandler := handlers.NewMetricsHandler(db)
 	webhookHandler := handlers.NewWebhookHandler(db, webhookService)
@@ -98,8 +105,8 @@ func main() {
 	server := &http.Server{
 		Addr:         addr,
 		Handler:      r,
-		ReadTimeout:  30 * time.Second,
-		WriteTimeout: 30 * time.Second,
+		ReadTimeout:  60 * time.Second,
+		WriteTimeout: 60 * time.Second,
 		IdleTimeout:  120 * time.Second,
 	}
 
@@ -307,11 +314,19 @@ func setupRoutes(
 				messages.POST("/audio", messageHandler.SendAudioMessage)
 				messages.POST("/location", messageHandler.SendLocationMessage)
 				messages.POST("/contact", messageHandler.SendContactMessage)
+				
+				// Specific Button Endpoints
+				buttonGroup := messages.Group("/button")
+				{
+					buttonGroup.POST("/cta-url", buttonHandler.SendCTAUrl)
+					buttonGroup.POST("/cta-call", buttonHandler.SendCTACall)
+					buttonGroup.POST("/cta-copy", buttonHandler.SendCTACopy)
+					buttonGroup.POST("/quick-reply", buttonHandler.SendQuickReply)
+					buttonGroup.POST("/mix", buttonHandler.SendFullButtonMessage) // Legacy
+				}
+				
 				messages.GET("/history", messageHandler.GetMessageLogs)
 				messages.GET("/history/:id", messageHandler.GetMessageDetail)
-
-				messages.POST("/cta-button", buttonHandler.SendCTAButtonMessage)
-				messages.POST("/list", buttonHandler.SendListMessage)
 			}
 
 

@@ -144,6 +144,7 @@ type MessageQueue struct {
 	LastError   string     `json:"last_error,omitempty"`
 	ProcessedAt *time.Time `json:"processed_at,omitempty"`
 	CreatedAt   time.Time  `json:"created_at" gorm:"index"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 }
 
 

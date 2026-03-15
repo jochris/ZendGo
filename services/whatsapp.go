@@ -14,10 +14,12 @@ import (
 
 	"zendgo/cache"
 	"zendgo/models"
+	"zendgo/storage"
 	"zendgo/utils/logger"
 
 	_ "github.com/mattn/go-sqlite3"
 	"go.mau.fi/whatsmeow"
+	waBinary "go.mau.fi/whatsmeow/binary"
 	"go.mau.fi/whatsmeow/proto/waCompanionReg"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/store"
@@ -31,12 +33,14 @@ import (
 
 
 type WhatsAppService struct {
-	db         *gorm.DB
-	cache      *cache.MemoryCache
-	clients    map[string]*whatsmeow.Client
-	mu         sync.RWMutex
-	sessionDir string
-	logger     waLog.Logger
+	db           *gorm.DB
+	cache        *cache.MemoryCache
+	fileStore    *storage.FileSessionStore
+	clients      map[string]*whatsmeow.Client
+	sessionLocks sync.Map
+	mu           sync.RWMutex
+	sessionDir   string
+	logger       waLog.Logger
 }
 
 
@@ -47,9 +51,134 @@ type SessionData struct {
 	Status      string
 }
 
+// Get button type 
+func getMessageTypeFromMessage(msg *waE2E.Message) string {
+	switch {
+	case msg.ViewOnceMessage != nil:
+		return getMessageTypeFromMessage(msg.ViewOnceMessage.Message)
+	case msg.ViewOnceMessageV2 != nil:
+		return getMessageTypeFromMessage(msg.ViewOnceMessageV2.Message)
+	case msg.EphemeralMessage != nil:
+		return getMessageTypeFromMessage(msg.EphemeralMessage.Message)
+	case msg.EventMessage != nil:
+	    return "event"
+	case msg.ButtonsMessage != nil:
+		return "buttons"
+	case msg.ListMessage != nil:
+		return "list"	
+	case msg.InteractiveMessage != nil:
+		return "interactive"
+	default:
+		return ""
+	}
+}
 
-func NewWhatsAppService(db *gorm.DB, cache *cache.MemoryCache) *WhatsAppService {
-	sessionDir := filepath.Join(os.TempDir(), "zendgo_sessions")
+func UnwrapMessage(msg *waE2E.Message) *waE2E.Message {
+	if msg == nil {
+		return nil
+	}
+	if msg.ViewOnceMessage != nil && msg.ViewOnceMessage.Message != nil {
+		return UnwrapMessage(msg.ViewOnceMessage.Message)
+	}
+	if msg.ViewOnceMessageV2 != nil && msg.ViewOnceMessageV2.Message != nil {
+		return UnwrapMessage(msg.ViewOnceMessageV2.Message)
+	}
+	if msg.EphemeralMessage != nil && msg.EphemeralMessage.Message != nil {
+		return UnwrapMessage(msg.EphemeralMessage.Message)
+	}
+	if msg.DocumentWithCaptionMessage != nil && msg.DocumentWithCaptionMessage.Message != nil {
+		return UnwrapMessage(msg.DocumentWithCaptionMessage.Message)
+	}
+	if msg.DeviceSentMessage != nil && msg.DeviceSentMessage.Message != nil {
+		return UnwrapMessage(msg.DeviceSentMessage.Message)
+	}
+	return msg
+}
+
+// GenerateWABinary for create button
+func GenerateWABinary(to types.JID, msg *waE2E.Message) []waBinary.Node {
+	nodes := make([]waBinary.Node, 0)
+	msg = UnwrapMessage(msg)
+
+	switch getMessageTypeFromMessage(msg) {
+	case "interactive":
+		im := msg.InteractiveMessage
+		if im != nil {
+			if nfWrap, ok := im.InteractiveMessage.(*waE2E.InteractiveMessage_NativeFlowMessage_); ok {
+				nf := nfWrap.NativeFlowMessage
+				if nf != nil && len(nf.Buttons) > 0 {
+					// Use baseline version 1 for maximum OS intent compatibility
+					v := "1"
+					name := "mixed"
+
+					// If only one button, use specific name for better intent mapping
+					if len(nf.Buttons) == 1 && nf.Buttons[0].Name != nil {
+						name = *nf.Buttons[0].Name
+					}
+
+					bizNode := waBinary.Node{
+						Tag:   "biz",
+						Attrs: waBinary.Attrs{},
+						Content: []waBinary.Node{
+							{
+								Tag:   "interactive",
+								Attrs: waBinary.Attrs{"type": "native_flow", "v": "1"},
+								Content: []waBinary.Node{
+									{
+										Tag:   "native_flow",
+										Attrs: waBinary.Attrs{"v": v, "name": name},
+									},
+								},
+							},
+						},
+					}
+					nodes = append(nodes, bizNode)
+				}
+			}
+		}
+
+	case "list":
+		bizNode := waBinary.Node{
+			Tag:   "biz",
+			Attrs: waBinary.Attrs{},
+			Content: []waBinary.Node{
+				{
+					Tag:   "list",
+					Attrs: waBinary.Attrs{"v": "2", "type": "product_list"},
+				},
+			},
+		}
+		nodes = append(nodes, bizNode)
+
+	case "buttons":
+		bizNode := waBinary.Node{
+			Tag:   "biz",
+			Attrs: nil,
+			Content: []waBinary.Node{
+				{
+					Tag:   "interactive",
+					Attrs: waBinary.Attrs{"type": "native_flow", "v": "1"},
+					Content: []waBinary.Node{
+						{
+							Tag:   "native_flow",
+							Attrs: waBinary.Attrs{"v": "9", "name": "mixed"},
+						},
+					},
+				},
+			},
+		}
+		nodes = append(nodes, bizNode)
+
+	}
+
+	return nodes
+}
+
+func NewWhatsAppService(db *gorm.DB, cache *cache.MemoryCache, fileStore *storage.FileSessionStore, sessionDir string) *WhatsAppService {
+	// If sessionDir is empty, default to temp
+	if sessionDir == "" {
+		sessionDir = filepath.Join(os.TempDir(), "zendgo_sessions")
+	}
 	os.MkdirAll(sessionDir, 0755)
 
 	logger := waLog.Stdout("WhatsApp", "", true)
@@ -57,6 +186,7 @@ func NewWhatsAppService(db *gorm.DB, cache *cache.MemoryCache) *WhatsAppService 
 	return &WhatsAppService{
 		db:         db,
 		cache:      cache,
+		fileStore:  fileStore,
 		clients:    make(map[string]*whatsmeow.Client),
 		sessionDir: sessionDir,
 		logger:     logger,
@@ -84,12 +214,20 @@ func (s *WhatsAppService) CreateSession(apiKey, phoneNumber, sessionID string) (
 		APIKey:      apiKey,
 		PhoneNumber: phoneNumber,
 		SessionID:   sessionID,
-		Status:      "pending",
+		// Status is managed locally now
 	}
 
 	result := s.db.Create(session)
 	if result.Error != nil {
 		return nil, result.Error
+	}
+
+	// Create local session data
+	if s.fileStore != nil {
+		_, err := s.fileStore.CreateSession(apiKey, sessionID, phoneNumber)
+		if err != nil {
+			logger.Log.Error().Err(err).Msg("Failed to create local session data")
+		}
 	}
 
 	
@@ -110,13 +248,32 @@ func (s *WhatsAppService) GeneratePairingCode(sessionID string) (string, error) 
 		return "", fmt.Errorf("session not found: %w", err)
 	}
 
-	if session.Status != "pending" {
-		return "", fmt.Errorf("session is not in pending status")
+	// Check local status
+	var localStatus string
+	var localPairingCode string
+	var localPairingCodeExp *time.Time
+
+	if s.fileStore != nil {
+		localData, err := s.fileStore.GetSession(session.APIKey, sessionID)
+		if err == nil && localData != nil {
+			localStatus = localData.Status
+			localPairingCode = localData.PairingCode
+			localPairingCodeExp = localData.PairingCodeExp
+		}
+	} else {
+		// Fallback for cache if fileStore is not available
+		if cached, found := s.cache.Get(fmt.Sprintf("session:%s", sessionID)); found {
+			localStatus = cached.(SessionData).Status
+		}
+	}
+
+	if localStatus != "pending" && localStatus != "disconnected" { // allow retry if disconnected
+		return "", fmt.Errorf("session is not in pending status (current: %s)", localStatus)
 	}
 
 	
-	if session.PairingCode != "" && time.Now().Before(session.PairingCodeExp) {
-		return session.PairingCode, nil
+	if localPairingCode != "" && localPairingCodeExp != nil && time.Now().Before(*localPairingCodeExp) {
+		return localPairingCode, nil
 	}
 
 	
@@ -146,22 +303,23 @@ func (s *WhatsAppService) GeneratePairingCode(sessionID string) (string, error) 
 
 	
 	expiration := time.Now().Add(15 * time.Minute)
-	result := s.db.Model(&models.Session{}).Where("session_id = ?", sessionID).Updates(map[string]interface{}{
-		"pairing_code":     pairingCode,
-		"pairing_code_exp": expiration,
-	})
 
-	if result.Error != nil {
-		return "", result.Error
+	// Update local store only
+	if s.fileStore != nil {
+		s.fileStore.UpdateSession(session.APIKey, sessionID, map[string]interface{}{
+			"status":           "pending_pairing",
+			"pairing_code":     pairingCode,
+			"pairing_code_exp": expiration,
+		})
 	}
 
-	
 	s.cache.Set(fmt.Sprintf("session:%s", sessionID), SessionData{
 		SessionID:   sessionID,
 		PhoneNumber: session.PhoneNumber,
 		APIKey:      session.APIKey,
 		Status:      "pending_pairing",
 	}, 15*time.Minute)
+
 
 	return pairingCode, nil
 }
@@ -181,16 +339,20 @@ func (s *WhatsAppService) createClient(session *models.Session) (*whatsmeow.Clie
 		return nil, fmt.Errorf("failed to get device store: %w", err)
 	}
 
+	// Set device properties directly on the store for this session
+	platformType := waCompanionReg.DeviceProps_CHROME
+	store.DeviceProps.PlatformType = &platformType
+	store.DeviceProps.Os = proto.String("macOS")
+
 	
 	logger := waLog.Stdout("Client", session.SessionID, true)
 
 	
 	client := whatsmeow.NewClient(deviceStore, logger)
 
-	
-	platformType := waCompanionReg.DeviceProps_CHROME
-	store.DeviceProps.PlatformType = &platformType
-	store.DeviceProps.Os = proto.String("Linux")
+	// Best practice: Enable AutoReconnect and TrustIdentity
+	client.EnableAutoReconnect = true
+	client.AutoTrustIdentity = true
 
 	
 	client.AddEventHandler(s.createEventHandler(session))
@@ -204,18 +366,35 @@ func (s *WhatsAppService) createEventHandler(session *models.Session) func(inter
 		switch v := evt.(type) {
 		case *events.Connected:
 			logger.Log.Info().Str("session_id", session.SessionID).Msg("Session connected")
-			s.updateSessionStatus(session.SessionID, "paired")
 			s.cache.Set(fmt.Sprintf("connected:%s", session.SessionID), true, 0)
+			if s.fileStore != nil {
+				s.fileStore.UpdateSession(session.APIKey, session.SessionID, map[string]interface{}{
+					"status":       "paired",
+					"is_connected": true,
+					"last_active_at": time.Now(),
+				})
+			}
 
 		case *events.Disconnected:
-			logger.Log.Warn().Str("session_id", session.SessionID).Msg("Session disconnected")
-			s.updateSessionStatus(session.SessionID, "disconnected")
+			logger.Log.Warn().Str("session_id", session.SessionID).Msg("Session disconnected (socket closed)")
 			s.cache.Delete(fmt.Sprintf("connected:%s", session.SessionID))
+			if s.fileStore != nil {
+				s.fileStore.UpdateSession(session.APIKey, session.SessionID, map[string]interface{}{
+					"is_connected":   false,
+					"last_active_at": time.Now(),
+				})
+			}
 
 		case *events.LoggedOut:
 			logger.Log.Warn().Str("session_id", session.SessionID).Msg("Session logged out")
-			s.updateSessionStatus(session.SessionID, "disconnected")
 			s.cache.Delete(fmt.Sprintf("connected:%s", session.SessionID))
+			if s.fileStore != nil {
+				s.fileStore.UpdateSession(session.APIKey, session.SessionID, map[string]interface{}{
+					"status":       "disconnected",
+					"is_connected": false,
+					"last_active_at": time.Now(),
+				})
+			}
 
 		case *events.Message:
 			s.handleMessage(session, v)
@@ -232,24 +411,68 @@ func (s *WhatsAppService) handleMessage(session *models.Session, evt *events.Mes
 		Str("session_id", session.SessionID).
 		Str("from", evt.Info.SourceString()).
 		Msg("Received message")
+
+	// Hanya simpan pesan pribadi (bukan dari grup)
+	if s.fileStore != nil && !evt.Info.IsGroup {
+		msgType := "text"
+		content := ""
+
+		if evt.Message.GetConversation() != "" {
+			content = evt.Message.GetConversation()
+		} else if evt.Message.GetExtendedTextMessage() != nil {
+			content = evt.Message.GetExtendedTextMessage().GetText()
+		} else if evt.Message.GetImageMessage() != nil {
+			msgType = "image"
+			content = "[Image]"
+		} else if evt.Message.GetVideoMessage() != nil {
+			msgType = "video"
+			content = "[Video]"
+		} else if evt.Message.GetDocumentMessage() != nil {
+			msgType = "document"
+			content = evt.Message.GetDocumentMessage().GetTitle()
+			if content == "" {
+				content = "[Document]"
+			}
+		} else {
+			msgType = "other"
+			content = "[Other]"
+		}
+
+		now := time.Now()
+		status := "received"
+		if evt.Info.IsFromMe {
+			status = "sent"
+		}
+
+		messageLog := storage.MessageData{
+			ID:          now.UnixNano(),
+			MessageID:   evt.Info.ID,
+			Recipient:   evt.Info.SourceString(),
+			MessageType: msgType,
+			Content:     content,
+			Status:      status,
+			CreatedAt:   now,
+			DeliveredAt: &now,
+			ReadAt:      &now,
+		}
+
+		s.fileStore.AddMessage(session.APIKey, session.SessionID, messageLog)
+
+		// Trigger webhook for incoming message
+		if webhookService != nil {
+			webhookService.TriggerIncomingMessage(session.SessionID, evt.Info.SourceString(), msgType, content)
+		}
+	}
 }
 
 
 func (s *WhatsAppService) handleReceipt(session *models.Session, evt *events.Receipt) {
 	if evt.Type == types.ReceiptTypeRead || evt.Type == types.ReceiptTypeReadSelf {
-		
-		s.db.Model(&models.MessageLog{}).Where("session_id = ? AND recipient = ?", session.SessionID, evt.Chat.String()).Updates(map[string]interface{}{
-			"status": "read",
-		})
+		// This used to update Postgres models.MessageLog.
+		// Since we migrated logs to local storage, updating read receipts retroactively in JSONL is hard.
+		// For now, we skip updating the read receipt in the log, or log a new event.
+		// TODO: Implement read receipt logging in local storage if needed.
 	}
-}
-
-
-func (s *WhatsAppService) updateSessionStatus(sessionID, status string) {
-	s.db.Model(&models.Session{}).Where("session_id = ?", sessionID).Updates(map[string]interface{}{
-		"status":       status,
-		"last_active_at": time.Now(),
-	})
 }
 
 
@@ -263,41 +486,77 @@ func (s *WhatsAppService) GetSession(sessionID string) (*models.Session, error) 
 }
 
 
+// GetClient retrieves or creates a WhatsApp client for the given session ID
 func (s *WhatsAppService) GetClient(sessionID string) (*whatsmeow.Client, error) {
 	s.mu.RLock()
 	client, exists := s.clients[sessionID]
 	s.mu.RUnlock()
 
 	if exists && client != nil {
+		if !client.IsConnected() {
+			// Try to reconnect in background if not connected
+			go client.Connect()
+		}
 		return client, nil
 	}
 
-	
+	// Get or create a specific lock for this session
+	lockObj, _ := s.sessionLocks.LoadOrStore(sessionID, &sync.Mutex{})
+	sessionMutex := lockObj.(*sync.Mutex)
+
+	// Lock only for this specific session
+	sessionMutex.Lock()
+	defer sessionMutex.Unlock()
+
+	// Check again in case another goroutine created it while we were waiting for the lock
+	s.mu.RLock()
+	client, exists = s.clients[sessionID]
+	s.mu.RUnlock()
+
+	if exists && client != nil {
+		if !client.IsConnected() {
+			go client.Connect()
+		}
+		return client, nil
+	}
+
+
 	session, err := s.GetSession(sessionID)
 	if err != nil {
 		return nil, err
 	}
 
-	if session.Status != "paired" {
+	// Check local status for 'paired'
+	isPaired := false
+	if s.fileStore != nil {
+		localData, err := s.fileStore.GetSession(session.APIKey, sessionID)
+		if err == nil && localData != nil {
+			isPaired = (localData.Status == "paired")
+		}
+	} else {
+		// Fallback to postgres for backward compatibility if fileStore is somehow nil
+		isPaired = (session.Status == "paired")
+	}
+
+	if !isPaired {
 		return nil, fmt.Errorf("session is not paired")
 	}
 
-	
+
 	client, err = s.createClient(session)
 	if err != nil {
 		return nil, err
 	}
 
-	
-	err = client.Connect()
-	if err != nil {
-		return nil, fmt.Errorf("failed to connect client: %w", err)
-	}
-
-	
+	// Only lock the global map momentarily to save the newly created client
 	s.mu.Lock()
 	s.clients[sessionID] = client
 	s.mu.Unlock()
+
+	// Connect in background to avoid blocking heavily inside the session lock
+	if err := client.Connect(); err != nil {
+		logger.Log.Warn().Err(err).Str("session_id", sessionID).Msg("Failed to connect client immediately (will retry)")
+	}
 
 	return client, nil
 }
@@ -320,10 +579,12 @@ func (s *WhatsAppService) SendTextMessage(sessionID, recipient, message string) 
 	}
 
 	
-	fullMessage := fmt.Sprintf("%s\n\n\n\n└─ Powered by zendgo.web.id", message)
+	fullMessage := fmt.Sprintf("%s\n\n> Powered by zendgo.web.id", message)
 
-	
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	resp, err := client.SendMessage(ctx, jid, &waE2E.Message{
 		Conversation: proto.String(fullMessage),
 	})
 	if err != nil {
@@ -340,26 +601,31 @@ func (s *WhatsAppService) SendImageMessage(sessionID, recipient, imageURL, capti
 		return "", err
 	}
 
+	if !strings.Contains(recipient, "@") {
+		recipient = recipient + "@s.whatsapp.net"
+	}
 	jid, err := types.ParseJID(recipient)
 	if err != nil {
 		return "", fmt.Errorf("invalid recipient: %w", err)
 	}
 
 	
-	imgData, mimeType, err := s.downloadMedia(imageURL)
+	imgData, mimeType, err := s.downloadMedia(imageURL, 5*1024*1024)
 	if err != nil {
 		return "", fmt.Errorf("failed to download image: %w", err)
 	}
 
-	
-	uploaded, err := client.Upload(context.Background(), imgData, whatsmeow.MediaImage)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	uploaded, err := client.Upload(ctx, imgData, whatsmeow.MediaImage)
 	if err != nil {
 		return "", fmt.Errorf("failed to upload image: %w", err)
 	}
 
-	fullCaption := fmt.Sprintf("%s\n\n\n\n└─ Powered by zendgo.web.id", caption)
+	fullCaption := fmt.Sprintf("%s\n\n> Powered by zendgo.web.id", caption)
 
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
+	resp, err := client.SendMessage(ctx, jid, &waE2E.Message{
 		ImageMessage: &waE2E.ImageMessage{
 			Caption:       proto.String(fullCaption),
 			URL:           proto.String(uploaded.URL),
@@ -385,24 +651,30 @@ func (s *WhatsAppService) SendVideoMessage(sessionID, recipient, videoURL, capti
 		return "", err
 	}
 
+	if !strings.Contains(recipient, "@") {
+		recipient = recipient + "@s.whatsapp.net"
+	}
 	jid, err := types.ParseJID(recipient)
 	if err != nil {
 		return "", fmt.Errorf("invalid recipient: %w", err)
 	}
 
-	videoData, mimeType, err := s.downloadMedia(videoURL)
+	videoData, mimeType, err := s.downloadMedia(videoURL, 16*1024*1024)
 	if err != nil {
 		return "", fmt.Errorf("failed to download video: %w", err)
 	}
 
-	uploaded, err := client.Upload(context.Background(), videoData, whatsmeow.MediaVideo)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	uploaded, err := client.Upload(ctx, videoData, whatsmeow.MediaVideo)
 	if err != nil {
 		return "", fmt.Errorf("failed to upload video: %w", err)
 	}
 
-	fullCaption := fmt.Sprintf("%s\n\n\n\n└─ Powered by zendgo.web.id", caption)
+	fullCaption := fmt.Sprintf("%s\n\n> Powered by zendgo.web.id", caption)
 
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
+	resp, err := client.SendMessage(ctx, jid, &waE2E.Message{
 		VideoMessage: &waE2E.VideoMessage{
 			Caption:       proto.String(fullCaption),
 			URL:           proto.String(uploaded.URL),
@@ -428,24 +700,30 @@ func (s *WhatsAppService) SendDocumentMessage(sessionID, recipient, docURL, capt
 		return "", err
 	}
 
+	if !strings.Contains(recipient, "@") {
+		recipient = recipient + "@s.whatsapp.net"
+	}
 	jid, err := types.ParseJID(recipient)
 	if err != nil {
 		return "", fmt.Errorf("invalid recipient: %w", err)
 	}
 
-	docData, mimeType, err := s.downloadMedia(docURL)
+	docData, mimeType, err := s.downloadMedia(docURL, 16*1024*1024)
 	if err != nil {
 		return "", fmt.Errorf("failed to download document: %w", err)
 	}
 
-	uploaded, err := client.Upload(context.Background(), docData, whatsmeow.MediaDocument)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	uploaded, err := client.Upload(ctx, docData, whatsmeow.MediaDocument)
 	if err != nil {
 		return "", fmt.Errorf("failed to upload document: %w", err)
 	}
 
-	fullCaption := fmt.Sprintf("%s\n\n\n\n└─ Powered by zendgo.web.id", caption)
+	fullCaption := fmt.Sprintf("%s\n\n> Powered by zendgo.web.id", caption)
 
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
+	resp, err := client.SendMessage(ctx, jid, &waE2E.Message{
 		DocumentMessage: &waE2E.DocumentMessage{
 			Caption:       proto.String(fullCaption),
 			URL:           proto.String(uploaded.URL),
@@ -472,22 +750,28 @@ func (s *WhatsAppService) SendAudioMessage(sessionID, recipient, audioURL, capti
 		return "", err
 	}
 
+	if !strings.Contains(recipient, "@") {
+		recipient = recipient + "@s.whatsapp.net"
+	}
 	jid, err := types.ParseJID(recipient)
 	if err != nil {
 		return "", fmt.Errorf("invalid recipient: %w", err)
 	}
 
-	audioData, mimeType, err := s.downloadMedia(audioURL)
+	audioData, mimeType, err := s.downloadMedia(audioURL, 16*1024*1024)
 	if err != nil {
 		return "", fmt.Errorf("failed to download audio: %w", err)
 	}
 
-	uploaded, err := client.Upload(context.Background(), audioData, whatsmeow.MediaAudio)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	uploaded, err := client.Upload(ctx, audioData, whatsmeow.MediaAudio)
 	if err != nil {
 		return "", fmt.Errorf("failed to upload audio: %w", err)
 	}
 
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
+	resp, err := client.SendMessage(ctx, jid, &waE2E.Message{
 		AudioMessage: &waE2E.AudioMessage{
 			URL:           proto.String(uploaded.URL),
 			DirectPath:    proto.String(uploaded.DirectPath),
@@ -512,12 +796,18 @@ func (s *WhatsAppService) SendLocationMessage(sessionID, recipient string, latit
 		return "", err
 	}
 
+	if !strings.Contains(recipient, "@") {
+		recipient = recipient + "@s.whatsapp.net"
+	}
 	jid, err := types.ParseJID(recipient)
 	if err != nil {
 		return "", fmt.Errorf("invalid recipient: %w", err)
 	}
 
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	resp, err := client.SendMessage(ctx, jid, &waE2E.Message{
 		LocationMessage: &waE2E.LocationMessage{
 			DegreesLatitude:  proto.Float64(latitude),
 			DegreesLongitude: proto.Float64(longitude),
@@ -539,12 +829,18 @@ func (s *WhatsAppService) SendContactMessage(sessionID, recipient, displayName, 
 		return "", err
 	}
 
+	if !strings.Contains(recipient, "@") {
+		recipient = recipient + "@s.whatsapp.net"
+	}
 	jid, err := types.ParseJID(recipient)
 	if err != nil {
 		return "", fmt.Errorf("invalid recipient: %w", err)
 	}
 
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	resp, err := client.SendMessage(ctx, jid, &waE2E.Message{
 		ContactMessage: &waE2E.ContactMessage{
 			DisplayName: proto.String(displayName),
 			Vcard:       proto.String(vcard),
@@ -558,7 +854,7 @@ func (s *WhatsAppService) SendContactMessage(sessionID, recipient, displayName, 
 }
 
 
-func (s *WhatsAppService) downloadMedia(url string) ([]byte, string, error) {
+func (s *WhatsAppService) downloadMedia(url string, maxSize int64) ([]byte, string, error) {
 	
 	client := &http.Client{
 		Timeout: 30 * time.Second,
@@ -575,10 +871,21 @@ func (s *WhatsAppService) downloadMedia(url string) ([]byte, string, error) {
 		return nil, "", fmt.Errorf("unexpected status code: %d", resp.StatusCode)
 	}
 
-	
-	data, err := io.ReadAll(resp.Body)
+	// 1. Early rejection based on Content-Length header (saves bandwidth)
+	if resp.ContentLength > maxSize {
+		return nil, "", fmt.Errorf("file size exceeds the maximum allowed limit of %d bytes", maxSize)
+	}
+
+	// 2. Stream rejection using LimitReader (handles missing or spoofed Content-Length)
+	// We read maxSize + 1 bytes. If we actually get maxSize + 1 bytes, the file is too big.
+	limitReader := io.LimitReader(resp.Body, maxSize+1)
+	data, err := io.ReadAll(limitReader)
 	if err != nil {
 		return nil, "", fmt.Errorf("failed to read response: %w", err)
+	}
+
+	if int64(len(data)) > maxSize {
+		return nil, "", fmt.Errorf("file size exceeds the maximum allowed limit of %d bytes", maxSize)
 	}
 
 	
@@ -604,6 +911,65 @@ func (s *WhatsAppService) downloadMedia(url string) ([]byte, string, error) {
 }
 
 
+func (s *WhatsAppService) RestoreSessions() {
+	var sessions []models.Session
+	// Get all sessions from DB to know what exists
+	if err := s.db.Find(&sessions).Error; err != nil {
+		logger.Log.Error().Err(err).Msg("Failed to fetch sessions for restoration")
+		return
+	}
+
+	logger.Log.Info().Int("total_sessions_in_db", len(sessions)).Msg("Checking sessions for restoration...")
+
+	restoredCount := 0
+	for _, session := range sessions {
+		// Check if already in memory and connected
+		s.mu.RLock()
+		existingClient, exists := s.clients[session.SessionID]
+		s.mu.RUnlock()
+
+		if exists && existingClient != nil && existingClient.IsConnected() {
+			continue
+		}
+
+		// Check local status
+		isPaired := false
+		if s.fileStore != nil {
+			localData, err := s.fileStore.GetSession(session.APIKey, session.SessionID)
+			if err == nil && localData != nil {
+				isPaired = (localData.Status == "paired")
+			}
+		} else {
+			isPaired = (session.Status == "paired")
+		}
+
+		if !isPaired {
+			continue
+		}
+
+		logger.Log.Info().Str("session_id", session.SessionID).Msg("Restoring paired session")
+		client, err := s.createClient(&session)
+		if err != nil {
+			logger.Log.Error().Err(err).Str("session_id", session.SessionID).Msg("Failed to create client")
+			continue
+		}
+
+		s.mu.Lock()
+		s.clients[session.SessionID] = client
+		s.mu.Unlock()
+
+		// Small delay between connections to avoid overwhelming
+		time.Sleep(500 * time.Millisecond)
+
+		if err := client.Connect(); err != nil {
+			logger.Log.Warn().Err(err).Str("session_id", session.SessionID).Msg("Failed to connect client immediately (will retry in background)")
+		}
+		restoredCount++
+	}
+
+	logger.Log.Info().Int("restored_count", restoredCount).Msg("Session restoration complete")
+}
+
 func (s *WhatsAppService) DisconnectSession(sessionID string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -614,7 +980,18 @@ func (s *WhatsAppService) DisconnectSession(sessionID string) error {
 		delete(s.clients, sessionID)
 	}
 
-	s.updateSessionStatus(sessionID, "disconnected")
+	// Fetch API Key from DB to update local file store
+	var session models.Session
+	if err := s.db.Select("api_key").Where("session_id = ?", sessionID).First(&session).Error; err == nil {
+		if s.fileStore != nil {
+			s.fileStore.UpdateSession(session.APIKey, sessionID, map[string]interface{}{
+				"status":       "disconnected",
+				"is_connected": false,
+				"last_active_at": time.Now(),
+			})
+		}
+	}
+
 	return nil
 }
 
@@ -633,105 +1010,6 @@ func (s *WhatsAppService) GetSessionStatus(sessionID string) (bool, error) {
 }
 
 
-
-func (s *WhatsAppService) SendCTAButtonMessage(sessionID, recipient, message, footer, title string, buttons []interface{}) (string, error) {
-	client, err := s.GetClient(sessionID)
-	if err != nil {
-		return "", err
-	}
-
-	
-	jid, err := types.ParseJID(recipient)
-	if err != nil {
-		return "", fmt.Errorf("invalid recipient: %w", err)
-	}
-
-	
-	
-	fullMessage := fmt.Sprintf("*%s*\n\n%s\n\n\n> Powered by zendgo.web.id", title, message)
-	
-	
-	buttonTexts := make([]string, 0, len(buttons))
-	for _, btn := range buttons {
-		if btnMap, ok := btn.(map[string]interface{}); ok {
-			if text, ok := btnMap["text"].(string); ok {
-				buttonTexts = append(buttonTexts, text)
-			}
-		}
-	}
-	
-	if len(buttonTexts) > 0 {
-		fullMessage += fmt.Sprintf("\n\n[%s]", strings.Join(buttonTexts, " | "))
-	}
-
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
-		Conversation: proto.String(fullMessage),
-	})
-	if err != nil {
-		return "", fmt.Errorf("failed to send button message: %w", err)
-	}
-
-	return resp.ID, nil
-}
-
-
-
-func (s *WhatsAppService) SendListMessage(sessionID, recipient, title, footer, buttonText string, sections []interface{}) (string, error) {
-	client, err := s.GetClient(sessionID)
-	if err != nil {
-		return "", err
-	}
-
-	jid, err := types.ParseJID(recipient)
-	if err != nil {
-		return "", fmt.Errorf("invalid recipient: %w", err)
-	}
-
-	
-	fullMessage := fmt.Sprintf("*%s*\n\n", title)
-	
-	
-	for _, sec := range sections {
-		if secMap, ok := sec.(map[string]interface{}); ok {
-			if secTitle, ok := secMap["title"].(string); ok {
-				fullMessage += fmt.Sprintf("\n*%s*\n", secTitle)
-			}
-			
-			if rows, ok := secMap["rows"].([]interface{}); ok {
-				for j, row := range rows {
-					if rowMap, ok := row.(map[string]interface{}); ok {
-						rowTitle := ""
-						rowDesc := ""
-						if t, ok := rowMap["title"].(string); ok {
-							rowTitle = t
-						}
-						if d, ok := rowMap["description"].(string); ok {
-							rowDesc = d
-						}
-						fullMessage += fmt.Sprintf("%d.%s", j+1, rowTitle)
-						if rowDesc != "" {
-							fullMessage += fmt.Sprintf(" - %s", rowDesc)
-						}
-						fullMessage += "\n"
-					}
-				}
-			}
-		}
-	}
-	
-	fullMessage += fmt.Sprintf("\n\n%s\n\n\n> Powered by zendgo.web.id", footer)
-
-	resp, err := client.SendMessage(context.Background(), jid, &waE2E.Message{
-		Conversation: proto.String(fullMessage),
-	})
-	if err != nil {
-		return "", fmt.Errorf("failed to send list message: %w", err)
-	}
-
-	return resp.ID, nil
-}
-
-
 func (s *WhatsAppService) DisconnectAll() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -745,6 +1023,171 @@ func (s *WhatsAppService) DisconnectAll() {
 	}
 }
 
+
+type ctaUrlParams struct {
+	DisplayText string `json:"display_text"`
+	URL         string `json:"url"`
+	MerchantURL string `json:"merchant_url"`
+}
+
+type ctaCallParams struct {
+	DisplayText string `json:"display_text"`
+	PhoneNumber string `json:"phone_number"`
+}
+
+type ctaCopyParams struct {
+	DisplayText string `json:"display_text"`
+	ID          string `json:"id"`
+	CopyCode    string `json:"copy_code"`
+}
+
+type quickReplyParams struct {
+	DisplayText string `json:"display_text"`
+	ID          string `json:"id"`
+}
+
+func (s *WhatsAppService) SendFullButtonMessage(sessionID, recipient, message, footer, title string, buttons []interface{}) (string, error) {
+	client, err := s.GetClient(sessionID)
+	if err != nil {
+		return "", err
+	}
+
+	if !strings.Contains(recipient, "@") {
+		recipient = recipient + "@s.whatsapp.net"
+	}
+	jid, err := types.ParseJID(recipient)
+	if err != nil {
+		return "", fmt.Errorf("invalid recipient: %w", err)
+	}
+
+	var waButtons []*waE2E.InteractiveMessage_NativeFlowMessage_NativeFlowButton
+	for i, btn := range buttons {
+		if btnMap, ok := btn.(map[string]interface{}); ok {
+			btnID, _ := btnMap["id"].(string)
+			btnText, _ := btnMap["text"].(string)
+			btnType, _ := btnMap["type"].(string)
+			
+			if btnID == "" {
+				btnID = fmt.Sprintf("btn_%d", i)
+			}
+
+			var buttonName string
+
+			switch btnType {
+			case "cta_url":
+				url, _ := btnMap["url"].(string)
+				buttonName = "cta_url"
+				params := ctaUrlParams{
+					DisplayText: btnText,
+					URL:         url,
+					MerchantURL: url,
+				}
+				paramsBytes, _ := json.Marshal(params)
+				waButtons = append(waButtons, &waE2E.InteractiveMessage_NativeFlowMessage_NativeFlowButton{
+					Name:             proto.String(buttonName),
+					ButtonParamsJSON: proto.String(string(paramsBytes)),
+				})
+				continue
+			case "call", "cta_call":
+				phone, _ := btnMap["phone"].(string)
+				buttonName = "cta_call"
+				params := ctaCallParams{
+					DisplayText: btnText,
+					PhoneNumber: phone,
+				}
+				paramsBytes, _ := json.Marshal(params)
+				waButtons = append(waButtons, &waE2E.InteractiveMessage_NativeFlowMessage_NativeFlowButton{
+					Name:             proto.String(buttonName),
+					ButtonParamsJSON: proto.String(string(paramsBytes)),
+				})
+				continue
+			case "copy_code", "cta_copy":
+				code, _ := btnMap["payload"].(string)
+				if code == "" {
+					code = btnID
+				}
+				buttonName = "cta_copy"
+				params := ctaCopyParams{
+					DisplayText: btnText,
+					ID:          btnID,
+					CopyCode:    code,
+				}
+				paramsBytes, _ := json.Marshal(params)
+				waButtons = append(waButtons, &waE2E.InteractiveMessage_NativeFlowMessage_NativeFlowButton{
+					Name:             proto.String(buttonName),
+					ButtonParamsJSON: proto.String(string(paramsBytes)),
+				})
+				continue
+			case "list":
+				buttonName = "single_select"
+				paramsJSON := fmt.Sprintf(`{"title":"%s","sections":[{"title":"General","rows":[{"title":"%s","id":"%s"}]}]}`, btnText, btnText, btnID)
+				waButtons = append(waButtons, &waE2E.InteractiveMessage_NativeFlowMessage_NativeFlowButton{
+					Name:             proto.String(buttonName),
+					ButtonParamsJSON: proto.String(paramsJSON),
+				})
+				continue
+			default: // quick_reply
+				buttonName = "quick_reply"
+				params := quickReplyParams{
+					DisplayText: btnText,
+					ID:          btnID,
+				}
+				paramsBytes, _ := json.Marshal(params)
+				waButtons = append(waButtons, &waE2E.InteractiveMessage_NativeFlowMessage_NativeFlowButton{
+					Name:             proto.String(buttonName),
+					ButtonParamsJSON: proto.String(string(paramsBytes)),
+				})
+				continue
+			}
+		}
+	}
+
+	footerText := footer
+	if footerText == "" {
+		footerText = "Powered by zendgo.web.id"
+	}
+
+	interactiveMsg := &waE2E.InteractiveMessage{
+		Header: &waE2E.InteractiveMessage_Header{
+			Title:              proto.String(title),
+			HasMediaAttachment: proto.Bool(false),
+		},
+		Body: &waE2E.InteractiveMessage_Body{
+			Text: proto.String(message),
+		},
+		Footer: &waE2E.InteractiveMessage_Footer{
+			Text: proto.String(footerText),
+		},
+		InteractiveMessage: &waE2E.InteractiveMessage_NativeFlowMessage_{
+			NativeFlowMessage: &waE2E.InteractiveMessage_NativeFlowMessage{
+				Buttons:           waButtons,
+				MessageParamsJSON: proto.String(""),
+				MessageVersion:    proto.Int32(1),
+			},
+		},
+	}
+
+	msg := &waE2E.Message{
+		InteractiveMessage: interactiveMsg,
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	// Generate Binary Nodes for Bypass (including bot node for private chats)
+	additionalNodes := GenerateWABinary(jid, msg)
+	var extra whatsmeow.SendRequestExtra
+	if len(additionalNodes) > 0 {
+		extra.AdditionalNodes = &additionalNodes
+	}
+
+	resp, err := client.SendMessage(ctx, jid, msg, extra)
+	if err != nil {
+		return "", fmt.Errorf("failed to send button message: %w", err)
+	}
+
+	return resp.ID, nil
+}
 
 func (s *WhatsAppService) ProcessMessage(queue *models.MessageQueue) error {
 	
