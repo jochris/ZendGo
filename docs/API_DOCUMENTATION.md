@@ -40,6 +40,7 @@ Registers a new WhatsApp number. The `phone_number` is optional if you intend to
 
 ### 2. Generate Pairing Code
 Generates an 8-character code to link your phone.
+*(Note: Requires a `phone_number` to be provided during Session Creation).*
 *   **POST** `/sessions/:session_id/pair`
 *   **cURL Example**:
     ```bash

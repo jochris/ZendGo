@@ -373,6 +373,10 @@ func (s *WhatsAppService) GeneratePairingCode(sessionID string) (string, error) 
 		return "", fmt.Errorf("session not found: %w", err)
 	}
 
+	if session.PhoneNumber == "" {
+		return "", fmt.Errorf("phone number is required for pairing code method. Please recreate session with a phone number or use QR pairing")
+	}
+
 	// Check local status
 	var localStatus string
 	var localPairingCode string
