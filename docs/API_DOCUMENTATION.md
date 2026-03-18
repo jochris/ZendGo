@@ -25,7 +25,7 @@ Required ONLY for managing API Keys (`/keys`).
 ## 📱 Session Management
 
 ### 1. Create New Session
-Registers a new WhatsApp number.
+Registers a new WhatsApp number. The `phone_number` is optional if you intend to use QR code pairing.
 *   **POST** `/sessions`
 *   **cURL Example**:
     ```bash
@@ -47,7 +47,16 @@ Generates an 8-character code to link your phone.
     -H "Authorization: Bearer YOUR_API_KEY"
     ```
 
-### 3. List All Sessions
+### 3. Generate QR Pairing Code
+Generates a raw string that can be rendered into a QR code to link your phone.
+*   **POST** `/sessions/:session_id/pair/qr`
+*   **cURL Example**:
+    ```bash
+    curl -X POST http://localhost:9213/api/sessions/session_custom_01/pair/qr \
+    -H "Authorization: Bearer YOUR_API_KEY"
+    ```
+
+### 4. List All Sessions
 *   **GET** `/sessions`
 *   **cURL Example**:
     ```bash
@@ -55,7 +64,7 @@ Generates an 8-character code to link your phone.
     -H "Authorization: Bearer YOUR_API_KEY"
     ```
 
-### 4. Check Session Status
+### 5. Check Session Status
 *   **GET** `/sessions/:session_id/status`
 *   **cURL Example**:
     ```bash
@@ -63,7 +72,7 @@ Generates an 8-character code to link your phone.
     -H "Authorization: Bearer YOUR_API_KEY"
     ```
 
-### 5. Disconnect/Logout Session
+### 6. Disconnect/Logout Session
 *   **POST** `/sessions/:session_id/disconnect`
 *   **cURL Example**:
     ```bash

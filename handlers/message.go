@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -382,20 +383,32 @@ func (h *MessageHandler) logMessage(apiKey, sessionID, recipient, messageType, c
 }
 
 func (h *MessageHandler) logMessageWithDetails(apiKey, sessionID, recipient, messageType, content, messageID, status, errMsg string, retryCount int, metadata map[string]interface{}) {
-	
+
+	// Resolve LID to Phone Number for logging if it's a LID
+	resolvedRecipient := h.whatsappService.ResolveLIDToPhone(sessionID, recipient)
+
 	id := time.Now().UnixNano()
+
+	var metadataStr string
+	if metadata != nil {
+		if b, err := json.Marshal(metadata); err == nil {
+			metadataStr = string(b)
+		}
+	}
 
 	messageLog := storage.MessageData{
 		ID:          id,
 		MessageID:   messageID,
-		Recipient:   recipient,
+		Recipient:   resolvedRecipient,
 		MessageType: messageType,
 		Content:     content,
 		Status:      status,
 		Error:       errMsg,
+		RetryCount:  retryCount,
 		CreatedAt:   time.Now(),
+		Metadata:    metadataStr,
 	}
-	
+
 	if status == "sent" {
 		now := time.Now()
 		messageLog.DeliveredAt = &now 

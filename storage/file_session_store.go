@@ -45,8 +45,8 @@ type MessageData struct {
 	MessageID   string     `json:"message_id"`
 	Status      string     `json:"status"`
 	Error       string     `json:"error,omitempty"`
-	Footer      string     `json:"footer,omitempty"`
-	Metadata    string     `json:"metadata,omitempty"`
+	Footer      string     `json:"-"`
+	Metadata    string     `json:"-"`
 	RetryCount  int        `json:"retry_count"`
 	CreatedAt   time.Time  `json:"created_at"`
 	DeliveredAt *time.Time `json:"delivered_at,omitempty"`

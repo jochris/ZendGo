@@ -112,8 +112,11 @@ func GenerateWABinary(to types.JID, msg *waE2E.Message) []waBinary.Node {
 					name := "mixed"
 
 					// If only one button, use specific name for better intent mapping
-					if len(nf.Buttons) == 1 && nf.Buttons[0].Name != nil {
+					if len(nf.Buttons) == 1 && nf.Buttons[0].Name != nil && *nf.Buttons[0].Name == "cta_url" {
 						name = *nf.Buttons[0].Name
+					} else {
+						v = "9"
+						name = "mixed"
 					}
 
 					bizNode := waBinary.Node{
@@ -195,19 +198,24 @@ func NewWhatsAppService(db *gorm.DB, cache *cache.MemoryCache, fileStore *storag
 
 
 func (s *WhatsAppService) CreateSession(apiKey, phoneNumber, sessionID string) (*models.Session, error) {
-	
-	phoneNumber = strings.TrimPrefix(phoneNumber, "+")
-	phoneNumber = strings.ReplaceAll(phoneNumber, "(", "")
-	phoneNumber = strings.ReplaceAll(phoneNumber, ")", "")
-	phoneNumber = strings.ReplaceAll(phoneNumber, "-", "")
-	phoneNumber = strings.ReplaceAll(phoneNumber, " ", "")
+	if phoneNumber != "" {
+		phoneNumber = strings.TrimPrefix(phoneNumber, "+")
+		phoneNumber = strings.ReplaceAll(phoneNumber, "(", "")
+		phoneNumber = strings.ReplaceAll(phoneNumber, ")", "")
+		phoneNumber = strings.ReplaceAll(phoneNumber, "-", "")
+		phoneNumber = strings.ReplaceAll(phoneNumber, " ", "")
 
-	if len(phoneNumber) < 10 {
-		return nil, fmt.Errorf("invalid phone number format")
+		if len(phoneNumber) < 10 {
+			return nil, fmt.Errorf("invalid phone number format")
+		}
 	}
 
 	if sessionID == "" {
-		sessionID = fmt.Sprintf("%s_%d", phoneNumber, time.Now().Unix())
+		if phoneNumber != "" {
+			sessionID = fmt.Sprintf("%s_%d", phoneNumber, time.Now().Unix())
+		} else {
+			sessionID = fmt.Sprintf("session_%d", time.Now().Unix())
+		}
 	}
 
 	session := &models.Session{
@@ -239,6 +247,123 @@ func (s *WhatsAppService) CreateSession(apiKey, phoneNumber, sessionID string) (
 	}, 30*time.Minute)
 
 	return session, nil
+}
+
+func (s *WhatsAppService) handleQRUpdates(sessionID string, apiKey string, qrChan <-chan whatsmeow.QRChannelItem) {
+	for evt := range qrChan {
+		if evt.Event == "code" {
+			s.cache.Set(fmt.Sprintf("qr:%s", sessionID), evt.Code, 40*time.Second)
+		} else {
+			// "success", "timeout", etc.
+			s.cache.Delete(fmt.Sprintf("qr:%s", sessionID))
+			
+			if evt.Event == "timeout" {
+				if s.fileStore != nil {
+					s.fileStore.UpdateSession(apiKey, sessionID, map[string]interface{}{
+						"status": "disconnected",
+					})
+				}
+				s.cache.Set(fmt.Sprintf("session:%s", sessionID), SessionData{
+					SessionID:   sessionID,
+					APIKey:      apiKey,
+					Status:      "disconnected",
+				}, 15*time.Minute)
+			}
+			break
+		}
+	}
+}
+
+func (s *WhatsAppService) GeneratePairingQR(sessionID string) (string, error) {
+	session, err := s.GetSession(sessionID)
+	if err != nil {
+		return "", fmt.Errorf("session not found: %w", err)
+	}
+
+	if cachedQR, found := s.cache.Get(fmt.Sprintf("qr:%s", sessionID)); found {
+		return cachedQR.(string), nil
+	}
+
+	// Check local status
+	var localStatus string
+
+	if s.fileStore != nil {
+		localData, err := s.fileStore.GetSession(session.APIKey, sessionID)
+		if err == nil && localData != nil {
+			localStatus = localData.Status
+		}
+	} else {
+		// Fallback for cache if fileStore is not available
+		if cached, found := s.cache.Get(fmt.Sprintf("session:%s", sessionID)); found {
+			localStatus = cached.(SessionData).Status
+		}
+	}
+
+	if localStatus != "pending" && localStatus != "disconnected" && localStatus != "pending_pairing_qr" {
+		return "", fmt.Errorf("session is not in pending status (current: %s)", localStatus)
+	}
+
+	s.mu.RLock()
+	client, exists := s.clients[sessionID]
+	s.mu.RUnlock()
+
+	if exists {
+		if client.IsConnected() && !client.IsLoggedIn() {
+			return "", fmt.Errorf("client already connecting, please wait or try again later")
+		}
+	}
+
+	if !exists {
+		client, err = s.createClient(session)
+		if err != nil {
+			return "", fmt.Errorf("failed to create client: %w", err)
+		}
+		s.mu.Lock()
+		s.clients[sessionID] = client
+		s.mu.Unlock()
+	}
+
+	if client.Store.ID != nil {
+		return "", fmt.Errorf("session already paired")
+	}
+
+	qrChan, err := client.GetQRChannel(context.Background())
+	if err != nil {
+		return "", fmt.Errorf("failed to get QR channel: %w", err)
+	}
+
+	if err := client.Connect(); err != nil {
+		return "", fmt.Errorf("failed to connect client: %w", err)
+	}
+
+	// Wait for the first code
+	select {
+	case evt := <-qrChan:
+		if evt.Event == "code" {
+			// Update local store only
+			if s.fileStore != nil {
+				s.fileStore.UpdateSession(session.APIKey, sessionID, map[string]interface{}{
+					"status": "pending_pairing_qr",
+				})
+			}
+
+			s.cache.Set(fmt.Sprintf("session:%s", sessionID), SessionData{
+				SessionID:   sessionID,
+				PhoneNumber: session.PhoneNumber,
+				APIKey:      session.APIKey,
+				Status:      "pending_pairing_qr",
+			}, 15*time.Minute)
+
+			s.cache.Set(fmt.Sprintf("qr:%s", sessionID), evt.Code, 40*time.Second)
+
+			go s.handleQRUpdates(sessionID, session.APIKey, qrChan)
+
+			return evt.Code, nil
+		}
+		return "", fmt.Errorf("unexpected qr event: %s", evt.Event)
+	case <-time.After(15 * time.Second):
+		return "", fmt.Errorf("timeout waiting for initial QR code")
+	}
 }
 
 
@@ -364,6 +489,24 @@ func (s *WhatsAppService) createClient(session *models.Session) (*whatsmeow.Clie
 func (s *WhatsAppService) createEventHandler(session *models.Session) func(interface{}) {
 	return func(evt interface{}) {
 		switch v := evt.(type) {
+		case *events.PairSuccess:
+			phoneNumber := v.ID.User
+			logger.Log.Info().Str("session_id", session.SessionID).Str("phone_number", phoneNumber).Msg("Session paired successfully")
+			
+			// Update the session in memory
+			session.PhoneNumber = phoneNumber
+			
+			// Update in DB
+			s.db.Model(session).Update("phone_number", phoneNumber)
+
+			// Update in local file store
+			if s.fileStore != nil {
+				s.fileStore.UpdateSession(session.APIKey, session.SessionID, map[string]interface{}{
+					"phone_number": phoneNumber,
+					"status":       "paired",
+				})
+			}
+
 		case *events.Connected:
 			logger.Log.Info().Str("session_id", session.SessionID).Msg("Session connected")
 			s.cache.Set(fmt.Sprintf("connected:%s", session.SessionID), true, 0)
@@ -407,9 +550,13 @@ func (s *WhatsAppService) createEventHandler(session *models.Session) func(inter
 
 
 func (s *WhatsAppService) handleMessage(session *models.Session, evt *events.Message) {
+	// Gunakan evt.Info.Chat (bukan SourceString() yang bisa menghasilkan format "A in B")
+	senderJID := evt.Info.Chat.String()
+	resolvedSender := s.ResolveLIDToPhone(session.SessionID, senderJID)
+
 	logger.Log.Debug().
 		Str("session_id", session.SessionID).
-		Str("from", evt.Info.SourceString()).
+		Str("from", resolvedSender).
 		Msg("Received message")
 
 	// Hanya simpan pesan pribadi (bukan dari grup)
@@ -447,7 +594,7 @@ func (s *WhatsAppService) handleMessage(session *models.Session, evt *events.Mes
 		messageLog := storage.MessageData{
 			ID:          now.UnixNano(),
 			MessageID:   evt.Info.ID,
-			Recipient:   evt.Info.SourceString(),
+			Recipient:   resolvedSender,
 			MessageType: msgType,
 			Content:     content,
 			Status:      status,
@@ -460,7 +607,7 @@ func (s *WhatsAppService) handleMessage(session *models.Session, evt *events.Mes
 
 		// Trigger webhook for incoming message
 		if webhookService != nil {
-			webhookService.TriggerIncomingMessage(session.SessionID, evt.Info.SourceString(), msgType, content)
+			webhookService.TriggerIncomingMessage(session.SessionID, resolvedSender, msgType, content)
 		}
 	}
 }
@@ -485,6 +632,97 @@ func (s *WhatsAppService) GetSession(sessionID string) (*models.Session, error) 
 	return &session, nil
 }
 
+
+// ResolveLIDToPhone otomatis mengubah ID berakhiran @lid menjadi nomor HP asli (jika ada di database)
+func (s *WhatsAppService) ResolveLIDToPhone(sessionID string, jid string) string {
+	client, err := s.GetClient(sessionID)
+	if err != nil {
+		return strings.Split(jid, "@")[0]
+	}
+
+	rawJID := jid
+	if !strings.Contains(rawJID, "@") {
+		rawJID = rawJID + "@s.whatsapp.net"
+	}
+
+	// Coba parsing
+	parsedJID, err := types.ParseJID(rawJID)
+	if err != nil {
+		return strings.Split(jid, "@")[0]
+	}
+
+	// Jika murni angka tanpa server asli di input, atau berakhiran @s.whatsapp.net, 
+	// kita bisa coba cari di LID store JIKA dia sebenarnya LID tapi lupa diketik @lid
+	isLID := (parsedJID.Server == types.HiddenUserServer)
+	if !isLID && !strings.Contains(jid, "@") {
+		// Asumsikan dia mungkin ngetik LID kosongan, mari kita buat JID mock
+		mockLid := types.NewJID(parsedJID.User, types.HiddenUserServer)
+		if client.Store != nil && client.Store.LIDs != nil {
+			pnJid, err := client.Store.LIDs.GetPNForLID(context.Background(), mockLid)
+			if err == nil && !pnJid.IsEmpty() {
+				return pnJid.User
+			}
+		}
+	}
+
+	if isLID {
+		if client.Store != nil && client.Store.LIDs != nil {
+			pnJid, err := client.Store.LIDs.GetPNForLID(context.Background(), parsedJID)
+			if err == nil && !pnJid.IsEmpty() {
+				return pnJid.User
+			}
+		}
+	}
+
+	// Fallback ke input awal jika parsed user kosong, tapi harusnya tidak kosong
+	if parsedJID.User == "" {
+		return strings.Split(jid, "@")[0]
+	}
+
+	return parsedJID.User
+}
+
+// ResolveRecipientJID otomatis menentukan apakah input adalah nomor HP biasa atau LID, 
+// lalu melakukan resolve ke nomor HP asli jika itu LID yang terdaftar.
+func (s *WhatsAppService) ResolveRecipientJID(sessionID string, recipient string) (types.JID, error) {
+	client, err := s.GetClient(sessionID)
+	if err != nil {
+		return types.JID{}, err
+	}
+
+	// Jika murni angka, asumsikan HP atau LID tanpa server
+	jidStr := recipient
+	if !strings.Contains(jidStr, "@") {
+		// Cek dulu apakah ini LID yang dikenal
+		mockLid := types.NewJID(recipient, types.HiddenUserServer)
+		if client.Store != nil && client.Store.LIDs != nil {
+			pnJid, err := client.Store.LIDs.GetPNForLID(context.Background(), mockLid)
+			if err == nil && !pnJid.IsEmpty() {
+				// Ini LID yang dikenal! Kembalikan PN-nya
+				return pnJid, nil
+			}
+		}
+		// Bukan LID dikenal, asumsikan nomor HP biasa
+		jidStr = recipient + "@s.whatsapp.net"
+	}
+
+	parsedJID, err := types.ParseJID(jidStr)
+	if err != nil {
+		return types.JID{}, err
+	}
+
+	// Jika tipenya eksplisit LID (@lid), coba resolve
+	if parsedJID.Server == types.HiddenUserServer {
+		if client.Store != nil && client.Store.LIDs != nil {
+			pnJid, err := client.Store.LIDs.GetPNForLID(context.Background(), parsedJID)
+			if err == nil && !pnJid.IsEmpty() {
+				return pnJid, nil
+			}
+		}
+	}
+
+	return parsedJID, nil
+}
 
 // GetClient retrieves or creates a WhatsApp client for the given session ID
 func (s *WhatsAppService) GetClient(sessionID string) (*whatsmeow.Client, error) {
@@ -568,17 +806,12 @@ func (s *WhatsAppService) SendTextMessage(sessionID, recipient, message string) 
 		return "", err
 	}
 
-	
-	if !strings.Contains(recipient, "@") {
-		recipient = recipient + "@s.whatsapp.net"
-	}
-	
-	jid, err := types.ParseJID(recipient)
+	jid, err := s.ResolveRecipientJID(sessionID, recipient)
 	if err != nil {
 		return "", fmt.Errorf("invalid recipient: %w", err)
 	}
 
-	
+	// Tambahkan footer sesuai project context
 	fullMessage := fmt.Sprintf("%s\n\n> Powered by zendgo.web.id", message)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
@@ -1052,10 +1285,7 @@ func (s *WhatsAppService) SendFullButtonMessage(sessionID, recipient, message, f
 		return "", err
 	}
 
-	if !strings.Contains(recipient, "@") {
-		recipient = recipient + "@s.whatsapp.net"
-	}
-	jid, err := types.ParseJID(recipient)
+	jid, err := s.ResolveRecipientJID(sessionID, recipient)
 	if err != nil {
 		return "", fmt.Errorf("invalid recipient: %w", err)
 	}

@@ -250,6 +250,7 @@ func setupRoutes(
 						"get":        "GET /api/sessions/:session_id",
 						"status":     "GET /api/sessions/:session_id/status",
 						"pair":       "POST /api/sessions/:session_id/pair",
+						"pair_qr":    "POST /api/sessions/:session_id/pair/qr",
 						"disconnect": "POST /api/sessions/:session_id/disconnect",
 						"delete":     "DELETE /api/sessions/:session_id",
 					},
@@ -300,6 +301,7 @@ func setupRoutes(
 				sessions.GET("/:session_id", fileSessionHandler.GetSession)
 				sessions.GET("/:session_id/status", fileSessionHandler.GetSessionStatus)
 				sessions.POST("/:session_id/pair", fileSessionHandler.GeneratePairingCode)
+				sessions.POST("/:session_id/pair/qr", fileSessionHandler.GeneratePairingQR)
 				sessions.POST("/:session_id/disconnect", fileSessionHandler.DisconnectSession)
 				sessions.DELETE("/:session_id", fileSessionHandler.DeleteSession)
 			}

@@ -120,6 +120,39 @@ func (h *FileSessionHandler) GeneratePairingCode(c *gin.Context) {
 	})
 }
 
+func (h *FileSessionHandler) GeneratePairingQR(c *gin.Context) {
+	apiKey := c.GetString("api_key")
+	sessionID := c.Param("session_id")
+
+	if !h.sessionStore.SessionExists(apiKey, sessionID) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"success": false,
+			"error":   "Session not found",
+		})
+		return
+	}
+
+	qrCode, err := h.whatsappService.GeneratePairingQR(sessionID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"error":   "Failed to generate pairing QR",
+			"message": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"data": gin.H{
+			"session_id": sessionID,
+			"qr_code":    qrCode,
+			"expires_in": 40,
+		},
+		"message": "QR code generated successfully. Scan this code on WhatsApp Web to connect.",
+	})
+}
+
 func (h *FileSessionHandler) GetSession(c *gin.Context) {
 	apiKey := c.GetString("api_key")
 	sessionID := c.Param("session_id")
@@ -251,5 +284,8 @@ func (h *FileSessionHandler) GetSessionStatus(c *gin.Context) {
 }
 
 func generateSessionID(apiKey, phoneNumber string) string {
+	if phoneNumber == "" {
+		return "session_" + time.Now().Format("20060102150405")
+	}
 	return phoneNumber + "_" + time.Now().Format("20060102150405")
 }

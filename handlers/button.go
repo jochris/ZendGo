@@ -23,11 +23,14 @@ func NewButtonHandler(whatsappService *services.WhatsAppService, fileStore *stor
 }
 
 func (h *ButtonHandler) logMessage(apiKey, sessionID, recipient, messageType, content, messageID, status, errMsg string) {
+	// Resolve LID to Phone Number for logging if it's a LID
+	resolvedRecipient := h.whatsappService.ResolveLIDToPhone(sessionID, recipient)
+
 	now := time.Now()
 	messageLog := storage.MessageData{
 		ID:          now.UnixNano(),
 		MessageID:   messageID,
-		Recipient:   recipient,
+		Recipient:   resolvedRecipient,
 		MessageType: messageType,
 		Content:     content,
 		Status:      status,

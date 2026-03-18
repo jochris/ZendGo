@@ -27,7 +27,7 @@ func NewSessionHandler(db *gorm.DB, whatsappService *services.WhatsAppService) *
 
 
 type CreateSessionRequest struct {
-	PhoneNumber string `json:"phone_number" binding:"required"`
+	PhoneNumber string `json:"phone_number"`
 }
 
 
