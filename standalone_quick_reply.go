@@ -23,13 +23,12 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// --- Type Definitions ---
 type quickReplyParams struct {
 	DisplayText string `json:"display_text"`
 	ID          string `json:"id"`
 }
 
-// --- Protocol Helper Functions ---
+// helper
 
 func getMessageTypeFromMessage(msg *waE2E.Message) string {
 	switch {
@@ -85,11 +84,9 @@ func GenerateWABinary(to types.JID, msg *waE2E.Message) []waBinary.Node {
 			if nfWrap, ok := im.InteractiveMessage.(*waE2E.InteractiveMessage_NativeFlowMessage_); ok {
 				nf := nfWrap.NativeFlowMessage
 				if nf != nil && len(nf.Buttons) > 0 {
-					// Use baseline version 1 for maximum OS intent compatibility
 					v := "1"
 					name := "mixed"
 
-					// If only one button, use specific name for better intent mapping
 					if len(nf.Buttons) == 1 && nf.Buttons[0].Name != nil && *nf.Buttons[0].Name == "cta_url" {
 						name = *nf.Buttons[0].Name
 					} else {
@@ -122,8 +119,6 @@ func GenerateWABinary(to types.JID, msg *waE2E.Message) []waBinary.Node {
 	return nodes
 }
 
-// --- Main Execution ---
-
 func main() {
 	var sessionID string
 	var recipient string
@@ -139,7 +134,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 1. Locate Store DB
+	// databse
 	dbPath := filepath.Join("users", "sessions", sessionID, "store.db")
 	if _, err := os.Stat(dbPath); os.IsNotExist(err) {
 		fmt.Printf("Error: Database file not found at %s\n", dbPath)
@@ -147,7 +142,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 2. Initialize whatsmeow store & client
+	// init meow
 	dbLog := waLog.Stdout("Database", "WARN", true)
 	container, err := sqlstore.New(context.Background(), "sqlite3", dbPath+"?_foreign_keys=on", dbLog)
 	if err != nil {
@@ -165,7 +160,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Replicate ZendGo device props
 	platformType := waCompanionReg.DeviceProps_CHROME
 	store.DeviceProps.PlatformType = &platformType
 	store.DeviceProps.Os = proto.String("macOS")
@@ -175,7 +169,7 @@ func main() {
 	client.EnableAutoReconnect = true
 	client.AutoTrustIdentity = true
 
-	// 3. Connect to WhatsApp
+	// connect
 	err = client.Connect()
 	if err != nil {
 		fmt.Printf("Failed to connect to WhatsApp: %v\n", err)
@@ -183,13 +177,12 @@ func main() {
 	}
 	fmt.Println("Connected to WhatsApp!")
 
-	// 4. Resolve JID
+	// jid
 	jid := types.JID{
 		User:   recipient,
 		Server: types.DefaultUserServer,
 	}
 
-	// 5. Build Buttons
 	buttons := []struct {
 		ID   string
 		Text string
@@ -211,7 +204,6 @@ func main() {
 		})
 	}
 
-	// 6. Build Message Structure
 	interactiveMsg := &waE2E.InteractiveMessage{
 		Header: &waE2E.InteractiveMessage_Header{
 			Title:              proto.String("Standalone Quick Reply"),
@@ -236,7 +228,6 @@ func main() {
 		InteractiveMessage: interactiveMsg,
 	}
 
-	// 7. Inject Binary Nodes and Send
 	additionalNodes := GenerateWABinary(jid, msg)
 	var extra whatsmeow.SendRequestExtra
 	if len(additionalNodes) > 0 {
@@ -254,10 +245,8 @@ func main() {
 		fmt.Printf("Message Sent Successfully! ID: %s\n", resp.ID)
 	}
 
-	// Wait for a moment to ensure delivery or graceful disconnect
 	time.Sleep(2 * time.Second)
 	client.Disconnect()
 
-	// Exit explicitly rather than waiting on signal since it's a simple sender script.
 	fmt.Println("Done.")
 }
