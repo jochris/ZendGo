@@ -11,17 +11,14 @@ import (
 )
 
 func main() {
-	// Initialize the core services
 	cfg := config.LoadConfig()
 	db, _ := database.InitDB(cfg)
 	store := storage.NewFileSessionStore("./users/sessions")
 	ws := services.NewWhatsAppService(db, store)
 
-	// Replace with an active session ID and a real recipient number
 	sessionID := "YOUR_ACTIVE_SESSION_ID"
 	recipient := "6281234567890" // example format: 628...
 
-	// Define the Quick Reply Buttons
 	buttons := []interface{}{
 		map[string]interface{}{
 			"id":   "reply_yes",
@@ -35,7 +32,6 @@ func main() {
 		},
 	}
 
-	// Send the message
 	fmt.Println("Sending quick reply message...")
 	msgID, err := ws.SendFullButtonMessage(
 		sessionID, 
